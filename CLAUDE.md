@@ -39,12 +39,12 @@ Requires `librewolf` on PATH, the dev server on :5173, and `gv-api` reachable.
 
 ## Architecture
 
-SvelteKit 2 + Svelte 5 (runes API) personal productivity app with habit tracking and task/time management. SSR via adapter-node, deployed with Docker.
+SvelteKit 2 + Svelte 5 (runes API) personal productivity app with task/time management. SSR via adapter-node, deployed with Docker.
 
 ### Domain-Driven Structure
 
 ```
-src/lib/domains/{auth,habits,tasks,money,report}/
+src/lib/domains/{auth,tasks,money,report}/
   api/       — API methods + Zod response schemas
   types/     — TypeScript interfaces and request types
   components/ — Domain-specific Svelte components
@@ -79,7 +79,6 @@ Tailwind CSS 4 via Vite plugin — config lives in `src/styles/app.css` using `@
 ### Path Aliases
 
 - `$shared` → `src/lib/shared`
-- `$habits` → `src/lib/domains/habits`
 - `$auth` → `src/lib/domains/auth`
 - `$styles` → `src/styles`
 
@@ -123,7 +122,7 @@ Full detail in [docs/calendar.md](docs/calendar.md). The traps worth knowing bef
 
 ## Money domain — quick rules
 
-Route: `/money` (private). API base: `/finance/*`. Visible label: "Money", URL, folder (`src/lib/domains/money/`), styles (`src/styles/money.css`), and `moneyApi` follow the English-URL convention used by `/tasks`, `/habits`.
+Route: `/money` (private). API base: `/finance/*`. Visible label: "Money", URL, folder (`src/lib/domains/money/`), styles (`src/styles/money.css`), and `moneyApi` follow the English-URL convention used by `/tasks`, `/calendar`.
 
 - **Money values are strings**: every monetary field (`total`, `amount`, `accounts_total`, `month.income/expense/balance`) is `NUMERIC(15,2)` serialized as a JSON string. Keep them as strings end-to-end and only `parseFloat` at format time. Use `formatMoney()` from `$shared/utils/money.ts` (`Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' })` → `1.234,56 €`). There is no per-account currency — the API removed it; everything is EUR
 - **Transaction types**: `income` / `expense` / `transfer`. The transaction's category `type` MUST match the transaction's `type` (server enforces). The form filters category options client-side by selected type and resets `category_id` when the type changes

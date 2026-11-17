@@ -18,7 +18,6 @@
 src/
 ├── routes/                    # SvelteKit file-based routing
 │   ├── login/                 # /login, /login/2fa
-│   ├── habits/                # /habits
 │   ├── tasks/                 # /tasks
 │   │   └── projects/[id]/     # /tasks/projects/:id (project detail)
 │   ├── calendar/              # /calendar
@@ -28,7 +27,6 @@ src/
 ├── lib/
 │   ├── domains/               # Domain-driven feature modules
 │   │   ├── auth/              # api/, types/
-│   │   ├── habits/            # api/, types/, components/
 │   │   ├── calendar/          # api/, types/, components/, forms/, utils/
 │   │   └── tasks/             # api/, types/, components/
 │   ├── shared/                # Reusable cross-domain code
@@ -40,7 +38,6 @@ src/
 ├── styles/                    # Global and per-feature CSS
 │   ├── app.css                # Tailwind imports, @theme tokens, base styles
 │   ├── components.css         # Shared component styles
-│   ├── habits.css             # Habits feature styles
 │   ├── calendar.css           # Calendar feature styles
 │   ├── tasks.css              # Tasks feature styles
 │   └── login.css              # Login page styles
@@ -49,14 +46,13 @@ src/
 
 ## Routing
 
-| Route                  | Purpose                              |
-| ---------------------- | ------------------------------------ |
-| `/login`               | Password authentication              |
-| `/login/2fa`           | Two-factor authentication            |
-| `/habits`              | Habit tracking (default after login) |
-| `/tasks`               | Task/time management                 |
-| `/tasks/projects/[id]` | Project detail and children          |
-| `/logout`              | Session termination                  |
+| Route                  | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| `/login`               | Password authentication                    |
+| `/login/2fa`           | Two-factor authentication                  |
+| `/tasks`               | Task/time management (default after login) |
+| `/tasks/projects/[id]` | Project detail and children                |
+| `/logout`              | Session termination                        |
 
 ## API Layer
 
@@ -71,7 +67,7 @@ fetchAPI<T>(endpoint, schema, options?)
 - Validates response data against a Zod schema before returning
 - Handles 204/void responses gracefully
 
-Each domain module defines its own API functions (e.g. `src/lib/domains/habits/api/`) that call `fetchAPI` with the appropriate schemas.
+Each domain module defines its own API functions (e.g. `src/lib/domains/tasks/api/`) that call `fetchAPI` with the appropriate schemas.
 
 ## Authentication
 
@@ -80,7 +76,7 @@ Each domain module defines its own API functions (e.g. `src/lib/domains/habits/a
 3. On success, JWT is stored as an httpOnly cookie (`session`, 30-day expiry)
 4. `hooks.server.ts` validates the JWT on every request:
    - Invalid/missing token on protected routes → redirect to `/login` (or 401 JSON for API requests)
-   - Valid token on public routes → redirect to `/habits`
+   - Valid token on public routes → redirect to `/tasks`
 5. Token is passed to server-side `fetchAPI` calls via `event.locals.token`
 
 ### Security Headers

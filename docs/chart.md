@@ -2,14 +2,14 @@
 
 ## Overview
 
-SVG chart system built on [LayerCake](https://layercake.graphics/) for rendering time-series history data. Used inside `HabitHistoryModal` (habit card chart icon), `TimeHistoryModal` (task summary chart icon), and the money-domain stats sheets (`NetWorthChart`).
+SVG chart system built on [LayerCake](https://layercake.graphics/) for rendering time-series history data. Used inside `TimeHistoryModal` (task summary chart icon), and the money-domain stats sheets (`NetWorthChart`).
 
 The chart renders time-series data as a line with a filled area below, interactive hover points with tooltips, and frequency-aware axis labels.
 
 ## Architecture
 
 ```
-HabitHistoryModal / TimeHistoryModal
+TimeHistoryModal
 ├── LayerCake (data, scales, padding, custom props)
 │   └── Svg
 │       ├── AxisY    — horizontal grid lines + value labels
@@ -86,17 +86,13 @@ This prevents the line from touching the top/bottom edges while keeping 0 as the
 
 ## Data Flow
 
-1. **Habits:** `HabitHistoryModal` calls `habitsApi.getHistory()` which returns `HabitHistoryResponse`:
+1. **Tasks:** `TimeHistoryModal` calls `tasksApi.getTimeEntryHistory()` which returns:
    ```typescript
    { start_at: string, end_at: string, data: { date: string, value: number }[] }
    ```
-2. **Tasks:** `TimeHistoryModal` calls `tasksApi.getTimeEntryHistory()` which returns the same shape:
-   ```typescript
-   { start_at: string, end_at: string, data: { date: string, value: number }[] }
-   ```
-3. `data` entries are mapped to `{ date: Date, value: number }` for LayerCake
-4. LayerCake provides `xScale` (d3 `scaleTime`) and `yScale` (linear, from `yDomain`) via context
-5. Each chart component reads `$data`, `$xGet`, `$yGet`, etc. from context and renders SVG elements
+2. `data` entries are mapped to `{ date: Date, value: number }` for LayerCake
+3. LayerCake provides `xScale` (d3 `scaleTime`) and `yScale` (linear, from `yDomain`) via context
+4. Each chart component reads `$data`, `$xGet`, `$yGet`, etc. from context and renders SVG elements
 
 ## Styling
 

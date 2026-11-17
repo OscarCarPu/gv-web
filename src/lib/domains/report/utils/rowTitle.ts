@@ -10,8 +10,6 @@ const LABELS: Record<string, string> = {
 	categories: 'Category',
 	transactions: 'Transaction',
 	budgets: 'Budget',
-	habits: 'Habit',
-	habit_logs: 'Habit log',
 	calendar_events: 'Event',
 	plan_blocks: 'Plan block',
 	recurring_commitments: 'Commitment',
@@ -43,8 +41,6 @@ function describe(table: string, r: Row): string {
 			return [text(r.description) || 'No description', text(r.amount)].filter(Boolean).join(' · ');
 		case 'budgets':
 			return [day(r.month), text(r.amount)].filter(Boolean).join(' · ');
-		case 'habit_logs':
-			return day(r.log_date);
 	}
 	return NAME_FIELDS.map((f) => text(r[f])).find(Boolean) ?? '';
 }

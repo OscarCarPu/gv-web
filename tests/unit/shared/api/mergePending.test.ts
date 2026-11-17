@@ -37,7 +37,9 @@ describe('merge_pending', () => {
 		vi.stubGlobal('location', { pathname: '/tasks', assign });
 		locked();
 
-		await expect(fetchAPI('/habits', z.unknown())).rejects.toMatchObject({ code: 'merge_pending' });
+		await expect(fetchAPI('/tasks/tree', z.unknown())).rejects.toMatchObject({
+			code: 'merge_pending',
+		});
 
 		expect(assign).toHaveBeenCalledWith('/report');
 	});

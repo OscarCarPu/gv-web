@@ -10,7 +10,6 @@ All styles live in global CSS files under `src/styles/`. No scoped `<style>` blo
 | ---------------- | ---------------------------------------------------------- | -------------------- |
 | `app.css`        | Theme tokens, base styles, date navigation                 | Root layout (always) |
 | `components.css` | Shared UI: buttons, modals, toggles, progress bars, toasts | Root layout (always) |
-| `habits.css`     | Habit cards, grid layout, streaks                          | `/habits` layout     |
 | `tasks.css`      | Timer, task items, tree, forms, project pages              | `/tasks` layout      |
 | `login.css`      | Login/2FA form                                             | `/login` pages       |
 
@@ -272,25 +271,6 @@ State classes on the parent element:
 | `.desc-edit-btn`       | Small pen-icon "edit" toggle next to a label                    |
 | `.desc-view`           | Read-only text block (pre-wrap, used with `linkify()`)          |
 | `.linkify-link`        | Anchor styling produced by `linkify()` (primary blue underline) |
-
-## Habits (`habits.css`)
-
-| Class               | Description                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `.habit-list`       | Responsive card grid (`auto-fill, minmax(250px, 1fr)`)          |
-| `.habit-card`       | Card container with hover effect                                |
-| `.habit-header`     | Title row (name + flag + badge)                                 |
-| `.title`            | Habit name                                                      |
-| `.required-flag`    | Warning-colored flag icon                                       |
-| `.frequency-badge`  | Purple pill for non-daily habits (same shape as `status-badge`) |
-| `.description`      | Truncated description (2 lines)                                 |
-| `.value-controls`   | +/- buttons + number input                                      |
-| `.adjust-btn`       | Round increment/decrement button                                |
-| `.value-input`      | Number input wrapper                                            |
-| `.progress-section` | Progress bar + text                                             |
-| `.period-value`     | Accumulated period value label                                  |
-| `.streaks`          | Streak display (fire + trophy icons)                            |
-| `.history-btn`      | Chart icon button (top-right corner of card)                    |
 
 ## Tasks (`tasks.css`)
 
