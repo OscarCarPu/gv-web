@@ -390,3 +390,116 @@
 		@apply accent-primary h-4 w-4 cursor-pointer;
 	}
 }
+
+/* A plan block linked to an event: a calendar mark before the title and a solid ring, so the
+   link reads in the grid; a warning mark instead when its hours have drifted from the event's. */
+.cal-chip.linked,
+.cal-event.linked {
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip) 80%, white 20%);
+}
+
+.cal-planned.drift {
+	color: var(--color-warning);
+}
+
+/* Event sheet: the plan linked to the event */
+
+.cal-plan-section {
+	@apply flex flex-col gap-2;
+}
+
+.cal-plan-card {
+	@apply bg-overlay flex flex-col gap-2 rounded-lg p-3;
+	border: 1px solid var(--color-border);
+}
+
+.cal-plan-card-body {
+	@apply flex min-w-0 flex-col gap-0.5;
+}
+
+.cal-plan-card-name {
+	@apply text-text flex items-center gap-1.5 truncate text-sm font-medium;
+}
+
+.cal-plan-card-time {
+	@apply text-text-muted text-xs tabular-nums;
+}
+
+.cal-plan-card-warn {
+	@apply flex items-center gap-1 text-xs;
+	color: var(--color-warning);
+}
+
+.cal-plan-card-actions {
+	@apply flex flex-wrap gap-2;
+}
+
+.cal-plan-candidates {
+	@apply flex flex-col gap-1.5;
+}
+
+.cal-plan-candidate {
+	@apply bg-overlay hover:bg-surface flex cursor-pointer flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors;
+	border: 1px solid var(--color-border);
+
+	&:disabled {
+		@apply cursor-not-allowed opacity-50;
+	}
+}
+
+.cal-link-btn {
+	@apply text-primary cursor-pointer self-start border-none bg-transparent p-0 text-xs font-medium hover:underline;
+}
+
+/* Plan sheet */
+
+.cal-plan-event {
+	@apply text-text-muted flex flex-wrap items-center gap-1.5 text-xs;
+}
+
+.cal-resolve-list {
+	@apply my-3 flex flex-col gap-2;
+}
+
+.cal-resolve-row {
+	@apply flex flex-col gap-2 rounded-lg p-3;
+	border: 1px solid var(--color-border);
+
+	&.primary {
+		border-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
+	}
+
+	&.conflict {
+		border-color: var(--color-danger);
+		background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+	}
+
+	&.deleted {
+		@apply opacity-50;
+
+		& .cal-resolve-name {
+			@apply line-through;
+		}
+	}
+
+	& input {
+		@apply min-w-0 flex-1;
+	}
+}
+
+.cal-resolve-head {
+	@apply flex items-center gap-1.5 text-sm;
+}
+
+.cal-resolve-name {
+	@apply text-text min-w-0 flex-1 truncate font-medium;
+}
+
+.cal-resolve-tag {
+	@apply text-primary text-xs font-medium;
+}
+
+.cal-resolve-flag {
+	@apply inline-flex;
+	color: var(--color-danger);
+}

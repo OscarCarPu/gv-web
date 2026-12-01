@@ -1,11 +1,14 @@
 <script lang="ts">
 	import Modal from '$lib/shared/components/Modal.svelte';
+	import Icon from '$lib/shared/components/Icon.svelte';
 	import { tasksApi } from '$lib/domains/tasks/api/tasks.api';
 	import { planApi } from '$lib/domains/tasks/api/plan.api';
 	import { addToast } from '$lib/shared/stores/toast.svelte';
 	import {
+		dayOffset,
 		hhmmToISO,
 		isoToHHmm,
+		isoToLocalInput,
 		toLocalDateString,
 		formatDueDay,
 	} from '$lib/shared/utils/datetime';
@@ -45,9 +48,17 @@
 	let endTime = $state('10:00');
 	let note = $state('');
 	let saving = $state(false);
+	/** Unlink the block from its calendar event on save. */
+	let unlink = $state(false);
+	/** Whole date-times instead of hours on one day: for blocks that span several days. */
+	let multiDay = $state(false);
+	/** `YYYY-MM-DDTHH:MM`, used while `multiDay`. */
+	let startAt = $state('');
+	let endAt = $state('');
 
 	$effect(() => {
 		if (!open) return;
+		unlink = false;
 		tasksApi.listTasksFast().then((t) => (tasks = t));
 		if (block) {
 			mode = block.task_id !== null ? 'task' : 'free';
@@ -55,6 +66,11 @@
 			label = block.label;
 			startTime = isoToHHmm(block.started_at);
 			endTime = isoToHHmm(block.ended_at);
+			startAt = isoToLocalInput(block.started_at);
+			endAt = isoToLocalInput(block.ended_at);
+			// Ending at the next midnight still fits the one-day form.
+			const days = dayOffset(block.started_at, block.ended_at);
+			multiDay = days > 1 || (days === 1 && endTime !== '00:00');
 			note = block.note ?? '';
 		} else {
 			mode = 'task';
@@ -62,9 +78,22 @@
 			label = '';
 			startTime = defaultStart();
 			endTime = defaultEnd();
+			multiDay = false;
 			note = '';
 		}
 	});
+
+	/** Carry the times across when switching between the one-day and several-days inputs. */
+	function syncMultiDay() {
+		const day = anchorDate();
+		if (multiDay) {
+			startAt = isoToLocalInput(hhmmToISO(startTime, false, day));
+			endAt = isoToLocalInput(hhmmToISO(endTime, true, day));
+		} else if (startAt && endAt) {
+			startTime = isoToHHmm(new Date(startAt));
+			endTime = isoToHHmm(new Date(endAt));
+		}
+	}
 
 	function defaultStart(): string {
 		const d = new Date();
@@ -84,8 +113,12 @@
 		if (saving) return;
 
 		const day = anchorDate();
-		const startedAt = hhmmToISO(startTime, false, day);
-		const endedAt = hhmmToISO(endTime, true, day);
+		if (multiDay && (!startAt || !endAt)) {
+			addToast('Set when it starts and ends', 'error');
+			return;
+		}
+		const startedAt = multiDay ? new Date(startAt).toISOString() : hhmmToISO(startTime, false, day);
+		const endedAt = multiDay ? new Date(endAt).toISOString() : hhmmToISO(endTime, true, day);
 		if (new Date(endedAt) <= new Date(startedAt)) {
 			addToast('End time must be after start time', 'error');
 			return;
@@ -111,6 +144,7 @@
 					label: label.trim() || undefined,
 					note: note.trim() ? note.trim() : undefined,
 					clear_note: note.trim() === '',
+					clear_event_ref: unlink || undefined,
 				});
 			} else {
 				const payload: CreatePlanBlockRequest = {
@@ -146,21 +180,51 @@
 		<h3 class="plan-editor-title">{block ? 'Edit block' : 'New block'}</h3>
 		<p class="plan-editor-date">{formatDueDay(`${anchorDate()}T00:00:00`)}</p>
 
+		{#if block?.event_ref}
+			<div class="plan-editor-event" class:unlinked={unlink}>
+				<Icon name="calendar" />
+				<span class="plan-editor-event-name">
+					{unlink ? 'Unlinked from' : 'Linked to'} “{block.event_name ?? 'calendar event'}”
+				</span>
+				<button type="button" class="plan-editor-event-btn" onclick={() => (unlink = !unlink)}>
+					{unlink ? 'Undo' : 'Unlink'}
+				</button>
+			</div>
+			{#if !unlink}
+				<span class="plan-editor-hint">Moving the event in the calendar moves this block.</span>
+			{/if}
+		{/if}
+
 		<div class="plan-editor-mode">
 			<button class:active={mode === 'task'} onclick={() => (mode = 'task')}>Task</button>
 			<button class:active={mode === 'free'} onclick={() => (mode = 'free')}>Free time</button>
 		</div>
 
 		<div class="plan-editor-times">
-			<label>
-				<span class="text-text-muted text-sm">From</span>
-				<input type="time" bind:value={startTime} />
-			</label>
-			<label>
-				<span class="text-text-muted text-sm">Until</span>
-				<input type="time" bind:value={endTime} />
-			</label>
+			{#if multiDay}
+				<label>
+					<span class="text-text-muted text-sm">From</span>
+					<input type="datetime-local" bind:value={startAt} />
+				</label>
+				<label>
+					<span class="text-text-muted text-sm">Until</span>
+					<input type="datetime-local" bind:value={endAt} />
+				</label>
+			{:else}
+				<label>
+					<span class="text-text-muted text-sm">From</span>
+					<input type="time" bind:value={startTime} />
+				</label>
+				<label>
+					<span class="text-text-muted text-sm">Until</span>
+					<input type="time" bind:value={endTime} />
+				</label>
+			{/if}
 		</div>
+		<label class="plan-editor-multiday">
+			<input type="checkbox" bind:checked={multiDay} onchange={syncMultiDay} />
+			Spans several days
+		</label>
 
 		{#if mode === 'task'}
 			<label class="detail-field">

@@ -10,6 +10,7 @@ import { planApi } from '$lib/domains/tasks/api/plan.api';
 import type { PlanBlockResponse } from '$lib/domains/tasks/types/Plan.types';
 import { capacityApi } from '$lib/domains/capacity/api/capacity.api';
 import type { DayFreeBusy } from '$lib/domains/capacity/types/Capacity.types';
+import { hoursDiffer } from './utils/eventPlan';
 
 /** Monday-first, which is what a Spanish calendar looks like. */
 const WEEK_START = 1;
@@ -248,6 +249,7 @@ export class CalendarView {
 				end: event.end_time,
 				event,
 				planned,
+				drift: false,
 				block: null,
 			});
 		}
@@ -255,14 +257,16 @@ export class CalendarView {
 		if (showPlans) {
 			const byId = new Map(this.events.map((e) => [String(e.id), e]));
 			for (const block of this.planBlocks) {
+				const event = block.event_ref ? (byId.get(block.event_ref) ?? null) : null;
 				items.push({
 					key: `plan-${block.id}`,
 					kind: 'plan',
 					title: block.task_name || block.label,
 					start: block.started_at,
 					end: block.ended_at,
-					event: block.event_ref ? (byId.get(block.event_ref) ?? null) : null,
+					event,
 					planned: false,
+					drift: event !== null && hoursDiffer(block, event),
 					block,
 				});
 			}

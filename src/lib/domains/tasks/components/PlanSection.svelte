@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/shared/components/Icon.svelte';
-	import { formatTime, isoToHHmm, toLocalDateString } from '$lib/shared/utils/datetime';
+	import { endHHmm, formatTime, isoToHHmm, toLocalDateString } from '$lib/shared/utils/datetime';
 	import { PlanBoard } from '$lib/domains/tasks/planBoard.svelte';
 	import { PlanDraft } from '$lib/domains/tasks/planDraft.svelte';
 	import { formatFreeHours } from '$lib/domains/capacity/utils/freeHours';
@@ -349,12 +349,20 @@
 				{#each otherDayBlocks as b (b.id)}
 					<div class="plan-block" class:plan-block-free={b.task_id === null}>
 						<div class="plan-block-time">
-							{isoToHHmm(b.started_at)}<br />{isoToHHmm(b.ended_at)}
+							{isoToHHmm(b.started_at)}<br />{endHHmm(b.started_at, b.ended_at)}
 						</div>
 						<div class="plan-block-body">
 							<div class="plan-block-name">{b.label}</div>
-							{#if b.note}
-								<div class="plan-block-meta"><span class="plan-block-note">{b.note}</span></div>
+							{#if b.note || b.event_name}
+								<div class="plan-block-meta">
+									{#if b.event_name}
+										<span class="plan-block-event" title="Linked to a calendar event">
+											<Icon name="calendar" />
+											{b.event_name}
+										</span>
+									{/if}
+									{#if b.note}<span class="plan-block-note">{b.note}</span>{/if}
+								</div>
 							{/if}
 						</div>
 						<div class="plan-block-actions">
@@ -447,7 +455,10 @@
 					{:else if item.kind === 'skipped'}
 						<div class="plan-block plan-block-skipped">
 							<div class="plan-block-time">
-								{isoToHHmm(item.block.started_at)}<br />{isoToHHmm(item.block.ended_at)}
+								{isoToHHmm(item.block.started_at)}<br />{endHHmm(
+									item.block.started_at,
+									item.block.ended_at
+								)}
 							</div>
 							<div class="plan-block-body">
 								<div class="plan-block-name">{item.block.label}</div>
@@ -482,7 +493,10 @@
 					{:else if item.kind === 'rest'}
 						<div class="plan-block plan-block-free plan-block-rest">
 							<div class="plan-block-time">
-								{isoToHHmm(item.block.started_at)}<br />{isoToHHmm(item.block.ended_at)}
+								{isoToHHmm(item.block.started_at)}<br />{endHHmm(
+									item.block.started_at,
+									item.block.ended_at
+								)}
 							</div>
 							<div class="plan-block-body">
 								<div class="plan-block-name">{item.block.label}</div>
@@ -540,7 +554,7 @@
 							class:plan-block-current={item.current}
 						>
 							<div class="plan-block-time">
-								{isoToHHmm(b.started_at)}<br />{isoToHHmm(b.ended_at)}
+								{isoToHHmm(b.started_at)}<br />{endHHmm(b.started_at, b.ended_at)}
 							</div>
 							<div class="plan-block-body">
 								<div class="plan-block-name">{b.label}</div>
@@ -548,6 +562,12 @@
 									<span>
 										{formatTime(item.remainingSeconds)}{item.current ? ' left' : ''}
 									</span>
+									{#if b.event_name}
+										<span class="plan-block-event" title="Linked to a calendar event">
+											· <Icon name="calendar" />
+											{b.event_name}
+										</span>
+									{/if}
 									{#if b.note}<span class="plan-block-note">· {b.note}</span>{/if}
 								</div>
 							</div>

@@ -1,3 +1,5 @@
+import type { CalendarItem } from '$lib/domains/calendar/types/Calendar.types';
+
 /**
  * Calendar times are real instants, not conceptual dates.
  *
@@ -26,4 +28,37 @@ const timeFormatter = new Intl.DateTimeFormat('en', {
 /** `HH:MM` in the viewer's zone. */
 export function eventTime(iso: string): string {
 	return timeFormatter.format(new Date(iso));
+}
+
+const dayFormatter = new Intl.DateTimeFormat('en', {
+	weekday: 'short',
+	day: 'numeric',
+	month: 'short',
+});
+
+/** `Fri 4 Dec 15:00 – 16:00`, or with both days when the range crosses midnight. */
+export function formatRange(startIso: string, endIso: string): string {
+	const start = new Date(startIso);
+	const end = new Date(endIso);
+	const sameDay = start.toDateString() === end.toDateString();
+	const from = `${dayFormatter.format(start)} ${eventTime(startIso)}`;
+	return sameDay
+		? `${from} – ${eventTime(endIso)}`
+		: `${from} – ${dayFormatter.format(end)} ${eventTime(endIso)}`;
+}
+
+/** Hover text for a grid item: a linked plan block names its event, and says when their hours
+ *  have drifted apart. */
+export function itemTooltip(item: CalendarItem): string {
+	if (item.kind !== 'plan' || !item.event) return item.title;
+	const linked = `${item.title} · linked to “${item.event.name}”`;
+	return item.drift ? `${linked} (different hours from the event)` : linked;
+}
+
+/** The start time a grid shows for an item on `day`: `…` on the days a multi-day item only
+ *  carries on through, so it does not read as starting again each day. */
+export function startOn(start: string, day: Date): string {
+	const dayStart = new Date(day);
+	dayStart.setHours(0, 0, 0, 0);
+	return new Date(start) < dayStart ? '…' : eventTime(start);
 }

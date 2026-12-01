@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/shared/components/Icon.svelte';
-	import { formatTime, isoToHHmm } from '$lib/shared/utils/datetime';
+	import { endHHmm, formatTime, isoToHHmm } from '$lib/shared/utils/datetime';
 	import { PlanBoard } from '$lib/domains/tasks/planBoard.svelte';
 	import type { PlanDraft } from '$lib/domains/tasks/planDraft.svelte';
 	import {
@@ -107,6 +107,7 @@
 			label,
 			note: fields.note ?? null,
 			event_ref: null,
+			event_name: null,
 			commitment_id: null,
 		};
 	}
@@ -432,9 +433,13 @@
 					onpointercancel={cancelDrag}
 				></div>
 				<div class="plan-agenda-body">
-					<span class="plan-agenda-name">{b.label}</span>
+					<span class="plan-agenda-name">
+						{#if b.event_name}<span class="plan-agenda-event" title="Linked to “{b.event_name}”"
+								><Icon name="calendar" /></span
+							>{/if}{b.label}
+					</span>
 					<span class="plan-agenda-time">
-						{isoToHHmm(span.startMs)}–{isoToHHmm(span.endMs)} · {formatTime(
+						{isoToHHmm(span.startMs)}–{endHHmm(span.startMs, span.endMs)} · {formatTime(
 							(span.endMs - span.startMs) / 1000
 						)}
 					</span>

@@ -1,9 +1,13 @@
 import { calendarApi } from '$lib/domains/calendar/api/calendar.api';
 import { addToast } from '$lib/shared/stores/toast.svelte';
 import { isoToLocalInput, localInputToISO } from '$lib/domains/calendar/utils/datetime';
+import { planApi } from '$lib/domains/tasks/api/plan.api';
 import {
-	createEventPlan,
+	eventBlockFields,
+	isOverlapError,
 	planTaskChoiceValid,
+	resolvePlanTask,
+	type PlanTaskChoice,
 	type PlanTaskMode,
 } from '$lib/domains/calendar/utils/eventPlan';
 import type { CalendarEvent } from '$lib/domains/calendar/types/Calendar.types';
@@ -12,6 +16,9 @@ interface EventFormCallbacks {
 	onclose: () => void;
 	/** Reload the visible range once the write has landed. */
 	refresh: () => Promise<void>;
+	/** The event was created but its plan overlaps other blocks: hand it over to be settled.
+	 *  `choice` points at the task already resolved, so it is not created twice. */
+	onplanoverlap?: (event: CalendarEvent, choice: PlanTaskChoice) => void;
 }
 
 /**
@@ -24,6 +31,7 @@ interface EventFormCallbacks {
 export class EventForm {
 	#onclose: () => void;
 	#refresh: () => Promise<void>;
+	#onplanoverlap: EventFormCallbacks['onplanoverlap'];
 
 	event = $state<CalendarEvent | null>(null);
 
@@ -46,6 +54,7 @@ export class EventForm {
 	constructor(callbacks: EventFormCallbacks) {
 		this.#onclose = callbacks.onclose;
 		this.#refresh = callbacks.refresh;
+		this.#onplanoverlap = callbacks.onplanoverlap;
 	}
 
 	get isEdit(): boolean {
@@ -120,10 +129,27 @@ export class EventForm {
 				});
 				if (this.#planWanted()) {
 					// The event already exists, so a failing plan is reported without undoing it.
+					let taskId: number | null = null;
 					try {
-						await createEventPlan(created, start_time, end_time, this.#planChoice());
+						taskId = await resolvePlanTask(this.#planChoice());
+						await planApi.createBlock({
+							...eventBlockFields(created, taskId),
+							started_at: start_time,
+							ended_at: end_time,
+						});
 						addToast('Event and plan created');
 					} catch (e) {
+						if (isOverlapError(e) && this.#onplanoverlap) {
+							addToast('Event created; the plan overlaps other blocks');
+							await this.#refresh();
+							this.#onclose();
+							this.#onplanoverlap(created, {
+								mode: taskId === null ? 'none' : 'existing',
+								taskId,
+								newTaskName: '',
+							});
+							return;
+						}
 						const message = e instanceof Error ? e.message : 'unknown error';
 						addToast(`Event created, but the plan failed: ${message}`, 'error');
 					}

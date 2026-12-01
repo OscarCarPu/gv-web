@@ -34,5 +34,7 @@ export interface CalendarItem {
 	event: CalendarEvent | null;
 	/** Whether a plan block is linked to this event. */
 	planned: boolean;
+	/** A plan block linked to an event whose hours it no longer matches. */
+	drift: boolean;
 	block: PlanBlockResponse | null;
 }

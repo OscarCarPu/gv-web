@@ -10,6 +10,8 @@ export interface PlanBlockResponse {
 	label: string;
 	note: string | null;
 	event_ref: string | null;
+	/** The linked event's name, joined by the API. */
+	event_name?: string | null;
 	commitment_id: number | null;
 	task_type?: string | null;
 	task_recurrence?: number | null;
@@ -79,4 +81,6 @@ export interface UpdatePlanBlockRequest {
 	label?: string;
 	note?: string;
 	clear_note?: boolean;
+	event_ref?: string;
+	clear_event_ref?: boolean;
 }

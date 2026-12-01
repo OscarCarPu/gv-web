@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { CalendarEvent, CalendarItem } from '$lib/domains/calendar/types/Calendar.types';
 	import { CalendarView, sameDay } from '$lib/domains/calendar/calendarView.svelte';
-	import { eventTime } from '$lib/domains/calendar/utils/datetime';
+	import { itemTooltip, startOn } from '$lib/domains/calendar/utils/datetime';
 	import Icon from '$lib/shared/components/Icon.svelte';
 
 	interface Props {
@@ -121,14 +121,19 @@
 						type="button"
 						class="cal-event {item.kind}"
 						class:planned={item.planned}
+						class:linked={item.kind === 'plan' && !!item.event}
 						class:static={!item.event}
 						style="--top: {box.top}; --height: {box.height}; --lane: {lane}; --lanes: {layout.lanes}"
-						title={item.title}
+						title={itemTooltip(item)}
 						onclick={() => item.event && onselect(item.event)}
 					>
-						<span class="cal-event-time">{eventTime(item.start)}</span>
+						<span class="cal-event-time">{startOn(item.start, day)}</span>
 						{#if item.planned}
 							<span class="cal-planned" title="Has a plan"><Icon name="check-circle" /></span>
+						{:else if item.kind === 'plan' && item.event}
+							<span class="cal-planned" class:drift={item.drift}>
+								<Icon name={item.drift ? 'circle-exclamation' : 'calendar'} />
+							</span>
 						{/if}
 						<span class="cal-event-title">{item.title || '(no title)'}</span>
 					</button>

@@ -43,6 +43,24 @@ export function isoToHHmm(value: string | number | Date): string {
 	return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+/** Whole local days from `start`'s day to `end`'s (0 when both fall on the same day). */
+export function dayOffset(start: string | number | Date, end: string | number | Date): number {
+	const a = new Date(start);
+	const b = new Date(end);
+	const da = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+	const db = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+	return Math.round((db - da) / 86_400_000);
+}
+
+/** The end's `HH:MM`, with `+Nd` when it lands N days after the start, so a block from 15:00
+ *  to 15:00 three days later does not read as an empty or inverted range. A block ending at
+ *  the next midnight keeps the plain `00:00`. */
+export function endHHmm(start: string | number | Date, end: string | number | Date): string {
+	const label = isoToHHmm(end);
+	const days = dayOffset(start, end);
+	return days > 1 || (days === 1 && label !== '00:00') ? `${label} +${days}d` : label;
+}
+
 /** `HH:MM:SS` elapsed label for a duration in seconds (timer display). */
 export function formatElapsed(seconds: number): string {
 	const h = Math.floor(seconds / 3600);

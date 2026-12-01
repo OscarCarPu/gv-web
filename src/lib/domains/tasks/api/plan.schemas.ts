@@ -11,6 +11,7 @@ export const PlanBlockResponseSchema = z.object({
 	label: z.string(),
 	note: z.string().nullable(),
 	event_ref: z.string().nullable(),
+	event_name: z.string().nullable().optional(),
 	commitment_id: z.number().nullable(),
 	task_type: z.string().nullable().optional(),
 	task_recurrence: z.number().nullable().optional(),

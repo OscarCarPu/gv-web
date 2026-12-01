@@ -6,7 +6,8 @@
 	import TimeGrid from '$lib/domains/calendar/components/TimeGrid.svelte';
 	import CapacityPanel from '$lib/domains/calendar/components/CapacityPanel.svelte';
 	import EventFormSheet from '$lib/domains/calendar/components/EventFormSheet.svelte';
-	import CreatePlanFromEventWizard from '$lib/domains/calendar/components/CreatePlanFromEventWizard.svelte';
+	import EventPlanSheet from '$lib/domains/calendar/components/EventPlanSheet.svelte';
+	import { linkCandidates, linkedBlock } from '$lib/domains/calendar/utils/eventPlan';
 	import type { CalendarEvent, CalendarSource } from '$lib/domains/calendar/types/Calendar.types';
 	import type { PlanBlockResponse } from '$lib/domains/tasks/types/Plan.types';
 	import type { FreeBusyRangeResponse } from '$lib/domains/capacity/types/Capacity.types';
@@ -35,8 +36,20 @@
 	let creatingOn = $state<Date | null>(null);
 	let sheetOpen = $state(false);
 	let sidebarOpen = $state(false);
-	let planWizardOpen = $state(false);
+	let planSheetOpen = $state(false);
 	let planChoice = $state<PlanTaskChoice | null>(null);
+	/** The plan sheet opens on the overlap step (the plan of a new event was refused). */
+	let planResolve = $state(false);
+
+	const linked = $derived(editing ? linkedBlock(view.planBlocks, editing) : null);
+	const candidates = $derived(editing && !linked ? linkCandidates(view.planBlocks, editing) : []);
+
+	function openPlan(choice: PlanTaskChoice | null = null, resolve = false) {
+		sheetOpen = false;
+		planChoice = choice;
+		planResolve = resolve;
+		planSheetOpen = true;
+	}
 
 	onMount(() => {
 		// No fetch here on purpose: the server load seeded this range, and the client token is
@@ -159,18 +172,22 @@
 	event={editing}
 	day={creatingOn}
 	refresh={() => view.load()}
-	hasPlan={editing ? view.hasPlan(editing.id) : false}
-	oncreateplan={() => {
-		sheetOpen = false;
-		planChoice = null;
-		planWizardOpen = true;
+	{linked}
+	{candidates}
+	onplan={() => openPlan()}
+	onplanoverlap={(created, choice) => {
+		editing = created;
+		openPlan(choice, true);
 	}}
 />
 
-<CreatePlanFromEventWizard
-	open={planWizardOpen}
-	onclose={() => (planWizardOpen = false)}
+<EventPlanSheet
+	open={planSheetOpen}
+	onclose={() => (planSheetOpen = false)}
 	event={editing}
+	block={planResolve ? null : linked}
+	blocks={view.planBlocks}
 	initialChoice={planChoice}
+	resolveOnOpen={planResolve}
 	refresh={() => view.load()}
 />

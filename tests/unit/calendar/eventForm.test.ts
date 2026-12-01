@@ -139,6 +139,33 @@ describe('EventForm', () => {
 		expect(toasts.some((t) => t.type === 'error' && t.message.includes('overlap'))).toBe(true);
 	});
 
+	it('hands an overlapping plan over to be settled, with the task already made', async () => {
+		const created = event({ id: 9 });
+		createEvent.mockResolvedValueOnce(created);
+		createTask.mockResolvedValueOnce({ id: 33 });
+		createBlock.mockRejectedValueOnce(new Error('plan block overlaps with an existing one'));
+		const onplanoverlap = vi.fn();
+		const onclose = vi.fn();
+		const refresh = vi.fn().mockResolvedValue(undefined);
+		const form = new EventForm({ onclose, refresh, onplanoverlap });
+		form.reset(null);
+		form.name = 'Dentist';
+		form.withPlan = true;
+		form.planTaskMode = 'new';
+		form.planNewTaskName = 'Prep';
+		await form.save();
+
+		expect(createTask).toHaveBeenCalledTimes(1);
+		expect(refresh).toHaveBeenCalled();
+		expect(onclose).toHaveBeenCalled();
+		expect(onplanoverlap).toHaveBeenCalledWith(created, {
+			mode: 'existing',
+			taskId: 33,
+			newTaskName: '',
+		});
+		expect(toasts.some((t) => t.type === 'error')).toBe(false);
+	});
+
 	it('deletes by id', async () => {
 		deleteEvent.mockResolvedValueOnce(undefined);
 		const { form, onclose } = newForm();

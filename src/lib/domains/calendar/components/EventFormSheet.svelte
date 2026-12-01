@@ -3,7 +3,12 @@
 	import Icon from '$lib/shared/components/Icon.svelte';
 	import { EventForm } from '$lib/domains/calendar/forms/eventForm.svelte';
 	import PlanTaskPicker from '$lib/domains/calendar/components/PlanTaskPicker.svelte';
+	import { planApi } from '$lib/domains/tasks/api/plan.api';
+	import { addToast } from '$lib/shared/stores/toast.svelte';
+	import { formatRange } from '$lib/domains/calendar/utils/datetime';
+	import { hoursDiffer, type PlanTaskChoice } from '$lib/domains/calendar/utils/eventPlan';
 	import type { CalendarEvent } from '$lib/domains/calendar/types/Calendar.types';
+	import type { PlanBlockResponse } from '$lib/domains/tasks/types/Plan.types';
 
 	interface Props {
 		open: boolean;
@@ -12,9 +17,13 @@
 		/** Pre-fills the date of a new event when it was started from a day or an hour slot. */
 		day?: Date | null;
 		refresh: () => Promise<void>;
-		/** Whether this event already has a plan_block linked to it. */
-		hasPlan?: boolean;
-		oncreateplan?: () => void;
+		/** The plan block linked to this event, if any. */
+		linked?: PlanBlockResponse | null;
+		/** Unlinked blocks sharing time with the event, offered to link. */
+		candidates?: PlanBlockResponse[];
+		/** Open the plan sheet: to create a plan, or to edit the linked one. */
+		onplan?: () => void;
+		onplanoverlap?: (event: CalendarEvent, choice: PlanTaskChoice) => void;
 	}
 
 	let {
@@ -23,14 +32,42 @@
 		event = null,
 		day = null,
 		refresh,
-		hasPlan = false,
-		oncreateplan,
+		linked = null,
+		candidates = [],
+		onplan,
+		onplanoverlap,
 	}: Props = $props();
 
 	const form = new EventForm({
 		onclose: () => onclose(),
 		refresh: () => refresh(),
+		onplanoverlap: (e, choice) => onplanoverlap?.(e, choice),
 	});
+
+	let linking = $state(false);
+	let busy = $state(false);
+
+	$effect(() => {
+		if (open) linking = false;
+	});
+
+	async function setLink(block: PlanBlockResponse, link: boolean) {
+		if (!event || busy) return;
+		busy = true;
+		try {
+			await planApi.updateBlock(
+				block.id,
+				link ? { event_ref: String(event.id) } : { clear_event_ref: true }
+			);
+			addToast(link ? 'Block linked' : 'Block unlinked');
+			linking = false;
+			await refresh();
+		} catch (e) {
+			addToast(e instanceof Error ? e.message : 'Something went wrong', 'error');
+		} finally {
+			busy = false;
+		}
+	}
 
 	$effect(() => {
 		if (open) form.reset(event, day ?? undefined);
@@ -90,15 +127,83 @@
 				/>
 				<span class="cal-hint">The plan takes the event's hours and follows it when it moves.</span>
 			{/if}
-		{:else if !hasPlan}
-			<button
-				type="button"
-				class="cal-btn"
-				data-action="create-plan"
-				onclick={() => oncreateplan?.()}
-			>
-				<Icon name="plus" /> Create plan
-			</button>
+		{:else if event}
+			<div class="cal-plan-section">
+				<span class="cal-label">Plan</span>
+				{#if linked}
+					<div class="cal-plan-card">
+						<div class="cal-plan-card-body">
+							<span class="cal-plan-card-name">
+								<Icon name="calendar" />
+								{linked.task_name || linked.label}
+							</span>
+							<span class="cal-plan-card-time">
+								{formatRange(linked.started_at, linked.ended_at)}
+							</span>
+							{#if hoursDiffer(linked, event)}
+								<span class="cal-plan-card-warn">
+									<Icon name="circle-exclamation" /> Different hours from the event
+								</span>
+							{/if}
+						</div>
+						<div class="cal-plan-card-actions">
+							<button
+								type="button"
+								class="cal-btn"
+								data-action="edit-plan"
+								onclick={() => onplan?.()}
+								disabled={busy}><Icon name="pen" /> Edit</button
+							>
+							<button
+								type="button"
+								class="cal-btn"
+								data-action="unlink-plan"
+								onclick={() => setLink(linked, false)}
+								disabled={busy}>Unlink</button
+							>
+						</div>
+					</div>
+				{:else if linking}
+					<div class="cal-plan-candidates">
+						{#each candidates as c (c.id)}
+							<button
+								type="button"
+								class="cal-plan-candidate"
+								onclick={() => setLink(c, true)}
+								disabled={busy}
+							>
+								<span class="cal-plan-card-name">{c.task_name || c.label}</span>
+								<span class="cal-plan-card-time">{formatRange(c.started_at, c.ended_at)}</span>
+							</button>
+						{/each}
+						<button type="button" class="cal-link-btn" onclick={() => (linking = false)}>
+							Cancel
+						</button>
+					</div>
+				{:else}
+					<span class="cal-hint">No plan block is linked to this event.</span>
+					<div class="cal-plan-card-actions">
+						<button
+							type="button"
+							class="cal-btn"
+							data-action="create-plan"
+							onclick={() => onplan?.()}
+						>
+							<Icon name="plus" /> Create plan
+						</button>
+						{#if candidates.length > 0}
+							<button
+								type="button"
+								class="cal-btn"
+								data-action="link-plan"
+								onclick={() => (linking = true)}
+							>
+								Link existing block ({candidates.length})
+							</button>
+						{/if}
+					</div>
+				{/if}
+			</div>
 		{/if}
 	</div>
 

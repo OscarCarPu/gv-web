@@ -1413,3 +1413,44 @@
 .ttp-empty {
 	@apply text-text-muted px-2 py-4 text-center text-sm;
 }
+
+/* A block linked to a calendar event names it, so the link is visible outside the calendar. */
+.plan-block-event {
+	@apply text-primary inline-flex min-w-0 shrink items-center gap-1 truncate;
+}
+
+.plan-agenda-event {
+	@apply text-primary mr-1 inline-flex text-[0.7em];
+}
+
+.plan-editor-event {
+	@apply text-primary bg-overlay flex items-center gap-2 rounded-lg px-3 py-2 text-sm;
+
+	&.unlinked {
+		@apply text-text-muted;
+	}
+}
+
+.plan-editor-event-name {
+	@apply min-w-0 flex-1 truncate;
+}
+
+.plan-editor-event-btn {
+	@apply text-text-muted hover:text-text cursor-pointer border-none bg-transparent p-0 text-xs font-medium;
+}
+
+.plan-editor-hint {
+	@apply text-text-muted text-xs;
+}
+
+.plan-editor-multiday {
+	@apply text-text-muted flex cursor-pointer items-center gap-2 text-sm;
+
+	& input {
+		@apply accent-primary h-4 w-4 cursor-pointer;
+	}
+}
+
+.plan-editor-times input {
+	@apply min-w-0;
+}

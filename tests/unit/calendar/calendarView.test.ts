@@ -83,6 +83,14 @@ describe('CalendarView items', () => {
 		expect(view.items.find((i) => i.key === 'plan-11')?.event).toBeNull();
 	});
 
+	it('flags a linked plan block whose hours drifted from its event', () => {
+		const moved = block({ id: 12, event_ref: '1', ended_at: '2026-08-20T09:00:00Z' });
+		const view = new CalendarView(events, 'month', [moved, blocks[1]]);
+		view.source = 'plans';
+		expect(view.items.find((i) => i.key === 'plan-12')?.drift).toBe(true);
+		expect(view.items.find((i) => i.key === 'plan-11')?.drift).toBe(false);
+	});
+
 	it('names a plan block after its task, else its label', () => {
 		const view = new CalendarView([], 'month', blocks);
 		view.source = 'plans';
