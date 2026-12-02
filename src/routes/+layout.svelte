@@ -46,6 +46,9 @@
 				<a href="/money" class="nav-link" class:active={page.url.pathname.startsWith('/money')}
 					>Money</a
 				>
+				<a href="/fitness" class="nav-link" class:active={page.url.pathname.startsWith('/fitness')}
+					>Fitness</a
+				>
 			{/if}
 			{#if data.token || data.semiprivateToken}
 				<a href="/rutas" class="nav-link" class:active={page.url.pathname.startsWith('/rutas')}

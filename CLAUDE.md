@@ -238,6 +238,16 @@ After a failover gv-api restores the backup server's data on home and keeps a re
 - **`merge_pending` in `fetchAPI`**: any call that answers 503 with `code: 'merge_pending'` sends the browser to `/report` (unless already there) and still throws an `ApiError`; `isMergePending(e)` tests for it.
 - Dismissing goes to `/tasks` with `invalidateAll`, so the nav link goes away (the cache may keep it up to 5 s).
 
+## Fitness domain — quick rules
+
+Route `/fitness` (private), code in `src/lib/domains/fitness/`, styles in `fitness.css` (the layout also imports `tasks.css` and `money.css` for the shared section, tile and form classes). API: `gv-api/docs/api/fitness.md`.
+
+- **The routines are static content here**: `routines.ts` holds the warm-up, sessions A/B/C, stretches and progression (Spanish, as written by the user). The API only stores the letter
+- **Every number comes from `GET /fitness`**: goal (65 kg), weekly target (3), weight stats, compliance, streak, the 12-week series and `next_routine` are computed in gv-api. Never recompute them; after any write `FitnessBoard` refetches the overview
+- **Linked task**: one task (a continuous one in practice) chosen in `TaskLinkSheet` from `/tasks/tasks/list-fast`. A logged session stores it as `task_id`; nothing is done to the task itself
+- **Charts are hand-rolled SVG** with `bind:clientWidth` (`WeightChart`, `ComplianceChart`), like `IncomeExpenseBars`
+- **Mobile order**: the two desktop columns use `display: contents` below 1000px and `.fitness-order-*` classes put the routine right after the tiles
+
 ## Deployment
 
 Push to `main` triggers Gitea Actions deploy (Docker). Active development on `develop` branch, merge to `main` to deploy.

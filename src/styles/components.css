@@ -35,11 +35,12 @@
 	border-bottom: 1px solid var(--color-border);
 
 	.app-nav {
-		@apply flex gap-1;
+		@apply flex min-w-0 gap-1 overflow-x-auto;
+		scrollbar-width: none;
 	}
 
 	.nav-link {
-		@apply text-text-muted rounded-lg px-4 py-2 text-sm font-semibold tracking-wide uppercase transition-all;
+		@apply text-text-muted desktop:px-4 shrink-0 rounded-lg px-2.5 py-2 text-sm font-semibold tracking-wide uppercase transition-all;
 
 		&:hover {
 			@apply text-text;
