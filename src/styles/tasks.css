@@ -1323,6 +1323,10 @@
 	@apply mt-2 flex justify-end gap-2;
 }
 
+.plan-editor-delete {
+	@apply mr-auto inline-flex items-center gap-1.5;
+}
+
 /* --- Time Entry Bottom Sheet --- */
 
 .time-entry-sheet {

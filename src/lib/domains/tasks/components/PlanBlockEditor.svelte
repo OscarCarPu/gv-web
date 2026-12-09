@@ -109,6 +109,20 @@
 
 	const grouped = $derived(groupTasksByProject(tasks));
 
+	async function remove() {
+		if (!block || saving) return;
+		saving = true;
+		try {
+			await planApi.deleteBlock(block.id);
+			onsaved();
+			onclose();
+		} catch (e: unknown) {
+			addToast(e instanceof Error ? e.message : 'Error deleting', 'error');
+		} finally {
+			saving = false;
+		}
+	}
+
 	async function save() {
 		if (saving) return;
 
@@ -179,6 +193,11 @@
 	<div class="plan-editor">
 		<h3 class="plan-editor-title">{block ? 'Edit block' : 'New block'}</h3>
 		<p class="plan-editor-date">{formatDueDay(`${anchorDate()}T00:00:00`)}</p>
+		{#if block?.commitment_id !== null && block?.commitment_id !== undefined}
+			<span class="plan-editor-hint"
+				>Repeats every week. Changes and deleting here apply to this day only.</span
+			>
+		{/if}
 
 		{#if block?.event_ref}
 			<div class="plan-editor-event" class:unlinked={unlink}>
@@ -265,6 +284,11 @@
 		</label>
 
 		<div class="plan-editor-actions">
+			{#if block}
+				<button class="btn-danger plan-editor-delete" onclick={remove} disabled={saving}>
+					<Icon name="trash" /> Delete
+				</button>
+			{/if}
 			<button class="btn-outline" onclick={onclose} disabled={saving}>Cancel</button>
 			<button class="btn-primary" onclick={save} disabled={saving}>
 				{block ? 'Save' : 'Create'}

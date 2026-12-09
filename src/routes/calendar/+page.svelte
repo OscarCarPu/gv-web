@@ -7,8 +7,13 @@
 	import CapacityPanel from '$lib/domains/calendar/components/CapacityPanel.svelte';
 	import EventFormSheet from '$lib/domains/calendar/components/EventFormSheet.svelte';
 	import EventPlanSheet from '$lib/domains/calendar/components/EventPlanSheet.svelte';
+	import PlanBlockEditor from '$lib/domains/tasks/components/PlanBlockEditor.svelte';
 	import { linkCandidates, linkedBlock } from '$lib/domains/calendar/utils/eventPlan';
-	import type { CalendarEvent, CalendarSource } from '$lib/domains/calendar/types/Calendar.types';
+	import type {
+		CalendarEvent,
+		CalendarItem,
+		CalendarSource,
+	} from '$lib/domains/calendar/types/Calendar.types';
 	import type { PlanBlockResponse } from '$lib/domains/tasks/types/Plan.types';
 	import type { FreeBusyRangeResponse } from '$lib/domains/capacity/types/Capacity.types';
 	import type { PlanTaskChoice } from '$lib/domains/calendar/utils/eventPlan';
@@ -40,6 +45,8 @@
 	let planChoice = $state<PlanTaskChoice | null>(null);
 	/** The plan sheet opens on the overlap step (the plan of a new event was refused). */
 	let planResolve = $state(false);
+	let editingBlock = $state<PlanBlockResponse | null>(null);
+	let blockEditorOpen = $state(false);
 
 	const linked = $derived(editing ? linkedBlock(view.planBlocks, editing) : null);
 	const candidates = $derived(editing && !linked ? linkCandidates(view.planBlocks, editing) : []);
@@ -67,6 +74,15 @@
 		editing = event;
 		creatingOn = null;
 		sheetOpen = true;
+	}
+
+	function openItem(item: CalendarItem) {
+		if (item.event) {
+			openEvent(item.event);
+		} else if (item.block) {
+			editingBlock = item.block;
+			blockEditorOpen = true;
+		}
 	}
 
 	function openCreate(day?: Date, hour?: number) {
@@ -158,9 +174,9 @@
 
 		<main class="cal-main">
 			{#if view.mode === 'month'}
-				<MonthGrid {view} onselect={openEvent} oncreate={(day) => openCreate(day)} />
+				<MonthGrid {view} onselect={openItem} oncreate={(day) => openCreate(day)} />
 			{:else}
-				<TimeGrid {view} onselect={openEvent} oncreate={(day, hour) => openCreate(day, hour)} />
+				<TimeGrid {view} onselect={openItem} oncreate={(day, hour) => openCreate(day, hour)} />
 			{/if}
 		</main>
 	</div>
@@ -190,4 +206,11 @@
 	initialChoice={planChoice}
 	resolveOnOpen={planResolve}
 	refresh={() => view.load()}
+/>
+
+<PlanBlockEditor
+	open={blockEditorOpen}
+	block={editingBlock}
+	onclose={() => (blockEditorOpen = false)}
+	onsaved={() => view.load()}
 />

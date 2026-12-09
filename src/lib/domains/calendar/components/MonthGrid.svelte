@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { CalendarEvent, CalendarItem } from '$lib/domains/calendar/types/Calendar.types';
+	import type { CalendarItem } from '$lib/domains/calendar/types/Calendar.types';
 	import { CalendarView, sameDay } from '$lib/domains/calendar/calendarView.svelte';
 	import { itemTooltip, startOn } from '$lib/domains/calendar/utils/datetime';
 	import Icon from '$lib/shared/components/Icon.svelte';
 
 	interface Props {
 		view: CalendarView;
-		onselect: (event: CalendarEvent) => void;
+		onselect: (item: CalendarItem) => void;
 		oncreate: (day: Date) => void;
 	}
 
@@ -21,10 +21,6 @@
 	const MAX_PER_DAY = 2;
 
 	const today = new Date();
-
-	function select(item: CalendarItem) {
-		if (item.event) onselect(item.event);
-	}
 </script>
 
 <div class="cal-month">
@@ -67,9 +63,8 @@
 							class="cal-chip {item.kind}"
 							class:planned={item.planned}
 							class:linked={item.kind === 'plan' && !!item.event}
-							class:static={!item.event}
 							title={itemTooltip(item)}
-							onclick={() => select(item)}
+							onclick={() => onselect(item)}
 						>
 							<span class="cal-chip-time">{startOn(item.start, day)}</span>
 							{#if item.planned}
