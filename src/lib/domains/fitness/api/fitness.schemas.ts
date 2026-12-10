@@ -16,6 +16,28 @@ export const WorkoutSchema = z.object({
 	comment: z.string(),
 });
 
+export const LiftSchema = z.object({
+	id: z.number(),
+	exercise_id: z.number(),
+	lifted_on: z.string(), // YYYY-MM-DD
+	weight_kg: z.string(), // NUMERIC(6,2) as a string
+});
+
+export const ExerciseInfoSchema = z.object({
+	id: z.number(),
+	routine: ROUTINE,
+	position: z.number(),
+	name: z.string(),
+	reps: z.string(),
+	notes: z.string(),
+});
+
+export const ExerciseSchema = ExerciseInfoSchema.extend({
+	last_kg: z.string().nullable(),
+	best_kg: z.string().nullable(),
+	lifts: z.array(LiftSchema),
+});
+
 export const LinkedTaskSchema = z.object({
 	id: z.number(),
 	name: z.string(),
@@ -51,4 +73,5 @@ export const OverviewSchema = z.object({
 	weeks: z.array(z.object({ week_start: z.string(), done: z.number(), target: z.number() })),
 	weights: z.array(WeightEntrySchema),
 	log: z.array(WorkoutSchema),
+	exercises: z.array(ExerciseSchema),
 });

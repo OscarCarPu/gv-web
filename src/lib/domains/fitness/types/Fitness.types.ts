@@ -1,5 +1,8 @@
 import type * as z from 'zod';
 import type {
+	ExerciseInfoSchema,
+	ExerciseSchema,
+	LiftSchema,
 	LinkedTaskSchema,
 	OverviewSchema,
 	SettingsSchema,
@@ -13,6 +16,9 @@ export type Workout = z.infer<typeof WorkoutSchema>;
 export type LinkedTask = z.infer<typeof LinkedTaskSchema>;
 export type FitnessSettings = z.infer<typeof SettingsSchema>;
 export type FitnessOverview = z.infer<typeof OverviewSchema>;
+export type Exercise = z.infer<typeof ExerciseSchema>;
+export type ExerciseInfo = z.infer<typeof ExerciseInfoSchema>;
+export type Lift = z.infer<typeof LiftSchema>;
 export type WeekCompliance = FitnessOverview['weeks'][number];
 
 export interface CreateWeightPayload {
@@ -24,6 +30,21 @@ export interface CreateWorkoutPayload {
 	done_on: string;
 	routine: RoutineId;
 	comment: string;
+}
+
+export interface ExerciseFields {
+	name: string;
+	reps: string;
+	notes: string;
+}
+
+export interface CreateExercisePayload extends ExerciseFields {
+	routine: RoutineId;
+}
+
+export interface CreateLiftPayload {
+	lifted_on: string;
+	weight_kg: string;
 }
 
 export interface TaskOption {
@@ -42,4 +63,9 @@ export interface FitnessApi {
 	deleteWorkout(id: number): Promise<void>;
 	setTask(taskId: number | null): Promise<FitnessSettings>;
 	taskOptions(): Promise<TaskOption[]>;
+	addExercise(p: CreateExercisePayload): Promise<ExerciseInfo>;
+	updateExercise(id: number, p: ExerciseFields): Promise<ExerciseInfo>;
+	deleteExercise(id: number): Promise<void>;
+	addLift(exerciseId: number, p: CreateLiftPayload): Promise<Lift>;
+	deleteLift(id: number): Promise<void>;
 }

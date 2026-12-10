@@ -242,7 +242,7 @@ After a failover gv-api restores the backup server's data on home and keeps a re
 
 Route `/fitness` (private), code in `src/lib/domains/fitness/`, styles in `fitness.css` (the layout also imports `tasks.css` and `money.css` for the shared section, tile and form classes). API: `gv-api/docs/api/fitness.md`.
 
-- **The routines are static content here**: `routines.ts` holds the warm-up, sessions A/B/C, stretches and progression (Spanish, as written by the user). The API only stores the letter
+- **Exercises come from the API, the rest of a routine is static**: `GET /fitness` returns `exercises` (name, free-text `reps`, `notes`, and the `lifts` logged on each with `last_kg`/`best_kg`); `ExerciseSheet` logs a lift, charts it with `WeightChart` (generic `{id, day, kg}` points, optional goal) and edits or deletes the exercise. `routines.ts` keeps only the day titles, session structure, cardio, stretches, the optional 4th day and progression (Spanish, as written by the user)
 - **Every number comes from `GET /fitness`**: goal (65 kg), weekly target (3), weight stats, compliance, streak, the 12-week series and `next_routine` are computed in gv-api. Never recompute them; after any write `FitnessBoard` refetches the overview
 - **Linked task**: one task (a continuous one in practice) chosen in `TaskLinkSheet` from `/tasks/tasks/list-fast`. A logged session stores it as `task_id`; nothing is done to the task itself
 - **Charts are hand-rolled SVG** with `bind:clientWidth` (`WeightChart`, `ComplianceChart`), like `IncomeExpenseBars`

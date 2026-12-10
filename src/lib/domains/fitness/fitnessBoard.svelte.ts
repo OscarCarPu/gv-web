@@ -2,7 +2,13 @@ import { addNotification } from '$shared/stores/notification.svelte';
 import { addToast } from '$shared/stores/toast.svelte';
 import { toLocalDateString } from '$shared/utils/datetime';
 import type { RoutineId } from './routines';
-import type { FitnessApi, FitnessOverview, TaskOption } from './types/Fitness.types';
+import type {
+	Exercise,
+	ExerciseFields,
+	FitnessApi,
+	FitnessOverview,
+	TaskOption,
+} from './types/Fitness.types';
 
 /** The /fitness page: the overview the API computes, plus the sheets that write to it. */
 export class FitnessBoard {
@@ -17,6 +23,8 @@ export class FitnessBoard {
 	workoutSheetOpen = $state(false);
 	taskSheetOpen = $state(false);
 	taskOptions = $state<TaskOption[]>([]);
+	/** The exercise sheet: an exercise's id, 'new' to add one to `routine`, or closed. */
+	exerciseSheet = $state<number | 'new' | null>(null);
 
 	constructor(api: FitnessApi, initial: FitnessOverview) {
 		this.#api = api;
@@ -96,6 +104,59 @@ export class FitnessBoard {
 			'Error linking task'
 		);
 		if (ok) this.taskSheetOpen = false;
+	}
+
+	exercisesOf(routine: RoutineId): Exercise[] {
+		return this.overview.exercises.filter((e) => e.routine === routine);
+	}
+
+	get openExercise(): Exercise | null {
+		const id = this.exerciseSheet;
+		return typeof id === 'number'
+			? (this.overview.exercises.find((e) => e.id === id) ?? null)
+			: null;
+	}
+
+	async addExercise(fields: ExerciseFields): Promise<void> {
+		const routine = this.routine;
+		let created: number | null = null;
+		const ok = await this.#write(
+			async () => {
+				created = (await this.#api.addExercise({ routine, ...fields })).id;
+			},
+			'Exercise added',
+			'Error adding exercise'
+		);
+		if (ok) this.exerciseSheet = created;
+	}
+
+	updateExercise(id: number, fields: ExerciseFields): Promise<boolean> {
+		return this.#write(
+			() => this.#api.updateExercise(id, fields),
+			'Exercise saved',
+			'Error saving exercise'
+		);
+	}
+
+	async deleteExercise(id: number): Promise<void> {
+		const ok = await this.#write(
+			() => this.#api.deleteExercise(id),
+			'Exercise removed',
+			'Error removing exercise'
+		);
+		if (ok) this.exerciseSheet = null;
+	}
+
+	addLift(exerciseId: number, liftedOn: string, kg: string): Promise<boolean> {
+		return this.#write(
+			() => this.#api.addLift(exerciseId, { lifted_on: liftedOn, weight_kg: kg }),
+			'Weight logged',
+			'Error logging weight'
+		);
+	}
+
+	deleteLift(id: number): Promise<boolean> {
+		return this.#write(() => this.#api.deleteLift(id), 'Weight removed', 'Error removing weight');
 	}
 
 	get doneToday(): boolean {

@@ -1,11 +1,21 @@
 <script lang="ts">
-	import { EFFORT_NOTE, PROGRESSION, ROUTINE_IDS, ROUTINES, WARMUP } from '../routines';
+	import {
+		CARDIO,
+		OPTIONAL_DAY,
+		PROGRESSION,
+		ROUTINE_IDS,
+		ROUTINES,
+		SESSION,
+		STRETCHES,
+	} from '../routines';
+	import { formatKg } from '../format';
 	import type { FitnessBoard } from '../fitnessBoard.svelte';
 
 	let { board }: { board: FitnessBoard } = $props();
 
 	const routine = $derived(ROUTINES[board.routine]);
-	let showWarmup = $state(false);
+	const exercises = $derived(board.exercisesOf(board.routine));
+	let showSession = $state(false);
 	let showProgression = $state(false);
 </script>
 
@@ -38,40 +48,54 @@
 
 	<button
 		class="fitness-fold"
-		onclick={() => (showWarmup = !showWarmup)}
-		aria-expanded={showWarmup}
+		onclick={() => (showSession = !showSession)}
+		aria-expanded={showSession}
 	>
-		<span>{WARMUP.title}</span><span class="fitness-fold-chevron">{showWarmup ? '−' : '+'}</span>
+		<span>{SESSION.title}</span><span class="fitness-fold-chevron">{showSession ? '−' : '+'}</span>
 	</button>
-	{#if showWarmup}
+	{#if showSession}
 		<ol class="fitness-steps">
-			{#each WARMUP.steps as s (s)}<li>{s}</li>{/each}
+			{#each SESSION.steps as s (s)}<li>{s}</li>{/each}
 		</ol>
-		<p class="fitness-note">{EFFORT_NOTE}</p>
-	{/if}
-
-	{#if routine.format}
-		<p class="fitness-note">{routine.format}</p>
+		<p class="fitness-note">{OPTIONAL_DAY}</p>
 	{/if}
 
 	<ol class="fitness-exercises">
-		{#each routine.exercises as ex, i (ex.name)}
-			<li class="fitness-exercise">
-				<span class="fitness-exercise-num">{i + 1}</span>
-				<div class="fitness-exercise-body">
-					<div class="fitness-exercise-top">
-						<span class="fitness-exercise-name">{ex.name}</span>
-						{#if ex.dose}<span class="fitness-exercise-dose">{ex.dose}</span>{/if}
-					</div>
-					<span class="fitness-exercise-how">{ex.how}</span>
-				</div>
+		{#each exercises as ex, i (ex.id)}
+			<li>
+				<button class="fitness-exercise" onclick={() => (board.exerciseSheet = ex.id)}>
+					<span class="fitness-exercise-num">{i + 1}</span>
+					<span class="fitness-exercise-body">
+						<span class="fitness-exercise-top">
+							<span class="fitness-exercise-name">{ex.name}</span>
+							{#if ex.reps}<span class="fitness-exercise-dose">{ex.reps}</span>{/if}
+						</span>
+						{#if ex.notes}<span class="fitness-exercise-how">{ex.notes}</span>{/if}
+					</span>
+					<span class="fitness-exercise-kg" class:is-empty={ex.last_kg === null}
+						>{ex.last_kg === null ? '+ kg' : formatKg(ex.last_kg)}</span
+					>
+				</button>
 			</li>
+		{:else}
+			<li class="fitness-empty">No exercises in this routine.</li>
 		{/each}
+		<li>
+			<button
+				class="fitness-fold fitness-add-exercise"
+				onclick={() => (board.exerciseSheet = 'new')}
+			>
+				<span>+ Exercise</span>
+			</button>
+		</li>
 	</ol>
 
-	<p class="money-group-label">Flexibilidad (5-6 min)</p>
+	<p class="money-group-label">{CARDIO.title}</p>
+	<p class="fitness-note">{CARDIO.text}</p>
+
+	<p class="money-group-label">{STRETCHES.title}</p>
 	<ul class="fitness-steps fitness-stretches">
-		{#each routine.stretches as s (s)}<li>{s}</li>{/each}
+		{#each STRETCHES.steps as s (s)}<li>{s}</li>{/each}
 	</ul>
 
 	<button
@@ -85,8 +109,5 @@
 	</button>
 	{#if showProgression}
 		{#each PROGRESSION.phases as p (p)}<p class="fitness-note">{p}</p>{/each}
-		<ul class="fitness-steps">
-			{#each PROGRESSION.levers as l (l)}<li>{l}</li>{/each}
-		</ul>
 	{/if}
 </section>

@@ -1,24 +1,38 @@
 <script lang="ts">
 	import { formatDay, formatKg, shortDay } from '../format';
-	import type { WeightEntry } from '../types/Fitness.types';
-
-	interface Props {
-		weights: WeightEntry[];
-		goal: number;
-		height?: number;
+	interface Point {
+		id: number;
+		day: string;
+		kg: string;
 	}
 
-	let { weights, goal, height = 240 }: Props = $props();
+	interface Props {
+		entries: Point[];
+		goal?: number | null;
+		height?: number;
+		label?: string;
+		empty?: string;
+	}
+
+	let {
+		entries,
+		goal = null,
+		height = 240,
+		label = 'Weight over time',
+		empty = 'No weight logged yet.',
+	}: Props = $props();
+	const uid = $props.id();
+	const fillId = `fitness-fill-${uid}`;
 
 	const pad = { top: 14, right: 16, bottom: 26, left: 44 };
 	let width = $state(0);
 	let hovered = $state<number | null>(null);
 
 	const points = $derived(
-		weights.map((w) => ({
-			t: new Date(w.measured_on + 'T00:00:00').getTime(),
-			kg: parseFloat(w.weight_kg),
-			entry: w,
+		entries.map((e) => ({
+			t: new Date(e.day + 'T00:00:00').getTime(),
+			kg: parseFloat(e.kg),
+			entry: e,
 		}))
 	);
 
@@ -33,7 +47,8 @@
 	});
 
 	const yDomain = $derived.by((): [number, number] => {
-		const vals = [...points.map((p) => p.kg), goal];
+		const vals = points.map((p) => p.kg);
+		if (goal !== null) vals.push(goal);
 		const lo = Math.floor(Math.min(...vals) - 1);
 		const hi = Math.ceil(Math.max(...vals) + 1);
 		return [lo, hi];
@@ -84,18 +99,18 @@
 
 <div class="fitness-chart" bind:clientWidth={width} style:height="{height}px">
 	{#if points.length === 0}
-		<p class="fitness-empty">No weight logged yet.</p>
+		<p class="fitness-empty">{empty}</p>
 	{:else if width > 0}
 		<svg
 			{width}
 			{height}
 			role="img"
-			aria-label="Weight over time"
+			aria-label={label}
 			onpointermove={onMove}
 			onpointerleave={() => (hovered = null)}
 		>
 			<defs>
-				<linearGradient id="fitness-weight-fill" x1="0" x2="0" y1="0" y2="1">
+				<linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
 					<stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.25" />
 					<stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0" />
 				</linearGradient>
@@ -111,18 +126,20 @@
 				>
 			{/each}
 
-			<line
-				class="fitness-goal-line"
-				x1={pad.left}
-				x2={pad.left + innerW}
-				y1={y(goal)}
-				y2={y(goal)}
-			/>
-			<text class="fitness-goal-text" x={pad.left + innerW} y={y(goal) - 6} text-anchor="end"
-				>Goal {goal} kg</text
-			>
+			{#if goal !== null}
+				<line
+					class="fitness-goal-line"
+					x1={pad.left}
+					x2={pad.left + innerW}
+					y1={y(goal)}
+					y2={y(goal)}
+				/>
+				<text class="fitness-goal-text" x={pad.left + innerW} y={y(goal) - 6} text-anchor="end"
+					>Goal {goal} kg</text
+				>
+			{/if}
 
-			<path d={area} fill="url(#fitness-weight-fill)" />
+			<path d={area} fill="url(#{fillId})" />
 			<path d={line} class="fitness-weight-line" />
 			{#each points as p, i (p.entry.id)}
 				<circle cx={x(p.t)} cy={y(p.kg)} r={hovered === i ? 4.5 : 2.5} class="fitness-weight-dot" />
@@ -140,7 +157,7 @@
 		</svg>
 		{#if tip}
 			<div class="fitness-tooltip" style:left="{tipLeft}px">
-				<span class="fitness-tooltip-date">{formatDay(tip.entry.measured_on, true)}</span>
+				<span class="fitness-tooltip-date">{formatDay(tip.entry.day, true)}</span>
 				<span class="fitness-tooltip-value">{formatKg(tip.kg, 2)}</span>
 			</div>
 		{/if}

@@ -23,6 +23,7 @@
 		weeks: [],
 		weights: [],
 		log: [],
+		exercises: [],
 	};
 </script>
 
@@ -38,6 +39,7 @@
 	import WeightSheet from '$lib/domains/fitness/components/WeightSheet.svelte';
 	import WorkoutSheet from '$lib/domains/fitness/components/WorkoutSheet.svelte';
 	import TaskLinkSheet from '$lib/domains/fitness/components/TaskLinkSheet.svelte';
+	import ExerciseSheet from '$lib/domains/fitness/components/ExerciseSheet.svelte';
 	import type { FitnessOverview } from '$lib/domains/fitness/types/Fitness.types';
 
 	let { data }: { data: { overview: FitnessOverview | null } } = $props();
@@ -49,6 +51,9 @@
 	const failed = data.overview === null;
 
 	const goal = $derived(parseFloat(board.overview.weight.goal_kg));
+	const weightPoints = $derived(
+		board.overview.weights.map((w) => ({ id: w.id, day: w.measured_on, kg: w.weight_kg }))
+	);
 </script>
 
 <svelte:head>
@@ -70,7 +75,7 @@
 				<h2>Weight</h2>
 				<button class="btn-primary" onclick={() => (board.weightSheetOpen = true)}>+ Weight</button>
 			</div>
-			<WeightChart weights={board.overview.weights} {goal} />
+			<WeightChart entries={weightPoints} {goal} />
 		</section>
 
 		<section class="tasks-section fitness-order-weeks">
@@ -93,3 +98,4 @@
 <WeightSheet {board} />
 <WorkoutSheet {board} />
 <TaskLinkSheet {board} />
+<ExerciseSheet {board} />

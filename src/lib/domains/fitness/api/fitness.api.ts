@@ -2,6 +2,8 @@ import * as z from 'zod';
 import { fetchAPI } from '$shared/api/client';
 import { tasksApi } from '$lib/domains/tasks/api/tasks.api';
 import {
+	ExerciseInfoSchema,
+	LiftSchema,
 	OverviewSchema,
 	SettingsSchema,
 	WeightEntrySchema,
@@ -29,4 +31,26 @@ export const fitnessApi: FitnessApi = {
 		}),
 
 	taskOptions: () => tasksApi.listTasksFast(),
+
+	addExercise: (p) =>
+		fetchAPI('/fitness/exercises', ExerciseInfoSchema, {
+			method: 'POST',
+			body: JSON.stringify(p),
+		}),
+
+	updateExercise: (id, p) =>
+		fetchAPI(`/fitness/exercises/${id}`, ExerciseInfoSchema, {
+			method: 'PUT',
+			body: JSON.stringify(p),
+		}),
+
+	deleteExercise: (id) => fetchAPI(`/fitness/exercises/${id}`, z.void(), { method: 'DELETE' }),
+
+	addLift: (exerciseId, p) =>
+		fetchAPI(`/fitness/exercises/${exerciseId}/lifts`, LiftSchema, {
+			method: 'POST',
+			body: JSON.stringify(p),
+		}),
+
+	deleteLift: (id) => fetchAPI(`/fitness/lifts/${id}`, z.void(), { method: 'DELETE' }),
 };

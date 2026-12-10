@@ -201,8 +201,32 @@ ul.fitness-steps {
 	@apply mt-3 mb-4 flex flex-col gap-2;
 }
 
-.fitness-exercise {
-	@apply bg-bg flex items-start gap-3 rounded-lg px-3 py-2.5;
+.fitness-exercises .fitness-exercise {
+	@apply bg-bg hover:bg-bg-light text-text flex w-full cursor-pointer items-start gap-3 rounded-lg border-none px-3 py-2.5 text-left transition-colors;
+}
+
+.fitness-exercise-kg {
+	@apply bg-primary/15 text-primary shrink-0 self-center rounded-md px-2 py-1 font-mono text-xs font-semibold whitespace-nowrap;
+
+	&.is-empty {
+		@apply text-text-muted bg-transparent font-normal;
+	}
+}
+
+.fitness-exercises .fitness-fold.fitness-add-exercise {
+	@apply mt-0 justify-center;
+}
+
+.fitness-lift-stats {
+	@apply mt-3 mb-3 flex gap-3;
+}
+
+.fitness-lift-form {
+	@apply flex items-end gap-3;
+
+	& .detail-field {
+		@apply min-w-0 flex-1;
+	}
 }
 
 .fitness-exercise-num {
