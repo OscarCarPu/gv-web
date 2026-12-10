@@ -27,6 +27,22 @@ export function isMergePending(e: unknown): boolean {
 
 let clientToken: string | undefined;
 
+const mutationListeners = new Set<() => void>();
+
+/**
+ * Run `listener` whenever `fetchAPI` sends a non-GET request (once when it goes out, once when it
+ * settles). Client-side caches use it to drop anything a write may have changed. Returns an
+ * unsubscribe function.
+ */
+export function onMutation(listener: () => void): () => void {
+	mutationListeners.add(listener);
+	return () => mutationListeners.delete(listener);
+}
+
+function notifyMutation() {
+	for (const l of mutationListeners) l();
+}
+
 export function setClientToken(token: string | undefined) {
 	clientToken = token;
 }
@@ -65,10 +81,17 @@ export async function fetchAPI<T>(
 		if (deviceId) headers['X-Device-ID'] = deviceId;
 	}
 
-	const response = await fetch(`${baseUrl}${endpoint}`, {
-		...options,
-		headers,
-	});
+	const isMutation = (options?.method ?? 'GET').toUpperCase() !== 'GET';
+	if (isMutation) notifyMutation();
+	let response: Response;
+	try {
+		response = await fetch(`${baseUrl}${endpoint}`, {
+			...options,
+			headers,
+		});
+	} finally {
+		if (isMutation) notifyMutation();
+	}
 
 	if (!response.ok) {
 		const errorData = await response.json().catch(() => ({}));

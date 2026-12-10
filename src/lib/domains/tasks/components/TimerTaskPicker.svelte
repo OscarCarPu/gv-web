@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { taskPrefetch } from '$lib/domains/tasks/taskPrefetch';
 	import { Popover } from 'flowbite-svelte';
 	import { tasksApi } from '$lib/domains/tasks/api/tasks.api';
 	import type { TaskListItem } from '$lib/domains/tasks/types/Task.types';
@@ -83,7 +84,12 @@
 >
 	<div class="ttp-body">
 		{#if currentTaskId && onopendetail}
-			<button type="button" class="ttp-detail" onclick={openDetail}>
+			<button
+				type="button"
+				class="ttp-detail"
+				use:taskPrefetch={currentTaskId}
+				onclick={openDetail}
+			>
 				<Icon name="pen" /> Open details
 			</button>
 		{/if}

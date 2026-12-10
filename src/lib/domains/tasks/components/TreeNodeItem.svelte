@@ -7,6 +7,7 @@
 	import { linkify } from '$shared/utils/linkify';
 	import { getContext } from 'svelte';
 	import Icon from '$lib/shared/components/Icon.svelte';
+	import { taskPrefetch } from '$lib/domains/tasks/taskPrefetch';
 
 	interface Props {
 		node: ActiveTreeNode;
@@ -100,8 +101,10 @@
 	<div class="task-item">
 		<div class="task-info">
 			<div class="task-name-row">
-				<button class="task-name-btn" onclick={() => ondetail?.(node.id, 'task')}
-					>{node.name}</button
+				<button
+					class="task-name-btn"
+					use:taskPrefetch={node.id}
+					onclick={() => ondetail?.(node.id, 'task')}>{node.name}</button
 				>
 				{#if node.blocked}
 					<Icon name="ban" class="blocked-icon" title="Blocked" />

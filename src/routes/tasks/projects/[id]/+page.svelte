@@ -5,6 +5,7 @@
 	import { formatTime, formatDateShort, formatDateFull } from '$lib/shared/utils/datetime';
 	import DatetimePicker from '$lib/shared/components/DatetimePicker.svelte';
 	import TaskBottomSheet from '$lib/domains/tasks/components/TaskBottomSheet.svelte';
+	import { taskPrefetch } from '$lib/domains/tasks/taskPrefetch';
 	import CreateBottomSheet from '$lib/domains/tasks/components/CreateBottomSheet.svelte';
 	import DepBadges from '$lib/domains/tasks/components/DepBadges.svelte';
 	import Icon from '$lib/shared/components/Icon.svelte';
@@ -200,7 +201,11 @@
 							</a>
 						{:else}
 							<div class="project-child-task-wrapper">
-								<button class="project-child-row" onclick={() => (selectedTaskId = child.id)}>
+								<button
+									class="project-child-row"
+									use:taskPrefetch={child.id}
+									onclick={() => (selectedTaskId = child.id)}
+								>
 									<Icon name="check-circle" class="child-task-icon" />
 									<span class="child-name">{child.name}</span>
 									{#if child.blocked}

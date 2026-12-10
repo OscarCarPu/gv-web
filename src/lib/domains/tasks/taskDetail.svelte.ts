@@ -3,6 +3,7 @@ import { addToast } from '$lib/shared/stores/toast.svelte';
 import { addNotification } from '$lib/shared/stores/notification.svelte';
 import { toLocalDatetime, toISOString } from '$lib/shared/utils/datetime';
 import { planReverseDependsSync } from '$lib/domains/tasks/utils/reverseDepends';
+import { takePrefetchedTask, takePrefetchedProjects } from '$lib/domains/tasks/taskPrefetch';
 import type {
 	TaskFullResponse,
 	TodoResponse,
@@ -118,9 +119,12 @@ export class TaskDetail {
 	async #loadTask(): Promise<void> {
 		const taskId = this.#taskId;
 		if (taskId == null) return;
+		// A hover may already have these in flight (taskPrefetch.ts); a failed prefetch falls back.
 		const [t, ps] = await Promise.all([
-			this.#api.getTask(taskId),
-			this.projects.length === 0 ? this.#api.listProjectsFast() : Promise.resolve(this.projects),
+			(takePrefetchedTask(taskId) ?? Promise.reject()).catch(() => this.#api.getTask(taskId)),
+			this.projects.length === 0
+				? (takePrefetchedProjects() ?? Promise.reject()).catch(() => this.#api.listProjectsFast())
+				: Promise.resolve(this.projects),
 		]);
 		this.task = t;
 		this.projects = ps;

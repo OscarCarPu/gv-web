@@ -5,6 +5,7 @@
 	import { buildUrgencyPhrase, formatRemaining } from '$lib/domains/tasks/utils/dueSoonGrouping';
 	import { formatDateShort } from '$shared/utils/datetime';
 	import Icon from '$lib/shared/components/Icon.svelte';
+	import { taskPrefetch } from '$lib/domains/tasks/taskPrefetch';
 
 	interface Props {
 		task: TaskByDueDateResponse;
@@ -60,7 +61,9 @@
 <div class="task-item" class:today={isToday} class:overdue={isOverdue} class:urgent={task.urgent}>
 	<div class="task-info">
 		<div class="task-name-row">
-			<button class="task-name-btn" onclick={() => ondetail?.(task.id)}>{task.name}</button>
+			<button class="task-name-btn" use:taskPrefetch={task.id} onclick={() => ondetail?.(task.id)}
+				>{task.name}</button
+			>
 			{#if task.blocked}
 				<Icon name="ban" class="blocked-icon" title="Blocked" />
 				<span class="blocked-label">Blocked</span>
@@ -71,7 +74,7 @@
 				{#each task.dependent_hours as dep (dep.id)}
 					{@const own = formatRemaining(dep.remaining_hours)}
 					{@const total = formatRemaining(dep.cumulative_hours)}
-					<button class="dep-badge" onclick={() => ondetail?.(dep.id)}>
+					<button class="dep-badge" use:taskPrefetch={dep.id} onclick={() => ondetail?.(dep.id)}>
 						{dep.name}
 						<span class="dep-hours-figures">
 							{own ?? '0h'} left{#if total && total !== own}
