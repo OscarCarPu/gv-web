@@ -2,7 +2,6 @@
 	import Icon from '$shared/components/Icon.svelte';
 	import PageTabs from '$shared/components/PageTabs.svelte';
 	import { formatDay, formatKg } from '../format';
-	import { ROUTINES } from '../routines';
 	import type { FitnessBoard } from '../fitnessBoard.svelte';
 
 	let { board }: { board: FitnessBoard } = $props();
@@ -37,10 +36,8 @@
 		{#if tab === 'sessions'}
 			{#each board.overview.log.slice(0, limit) as w (w.id)}
 				<li class="task-item fitness-row">
-					<span class="fitness-routine-pill is-{w.routine}">{w.routine}</span>
 					<div class="fitness-row-info">
 						<span>{formatDay(w.done_on, true)}</span>
-						<span class="money-tile-sub">{w.comment || ROUTINES[w.routine].focus}</span>
 					</div>
 					<button
 						class="btn-icon-only"

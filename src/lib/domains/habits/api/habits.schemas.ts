@@ -19,7 +19,6 @@ const HabitWithLogSchema = z.object({
 		.object({
 			last_kg: z.string().nullable(),
 			measured_on: z.string().nullable(),
-			goal_kg: z.string(),
 		})
 		.nullable(),
 });

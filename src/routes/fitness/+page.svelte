@@ -17,8 +17,6 @@
 			total: 0,
 			this_week: 0,
 			this_month: 0,
-			by_routine: { A: 0, B: 0, C: 0 },
-			next_routine: 'A',
 			compliance_pct: '0',
 			streak_weeks: 0,
 		},

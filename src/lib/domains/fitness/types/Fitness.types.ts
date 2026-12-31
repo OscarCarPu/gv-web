@@ -30,8 +30,6 @@ export interface CreateWeightPayload {
 
 export interface CreateWorkoutPayload {
 	done_on: string;
-	routine: RoutineId;
-	comment: string;
 }
 
 export interface ExerciseFields {

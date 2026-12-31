@@ -8,7 +8,6 @@ const read = { id: 3, name: 'Read' };
 
 function setup(links: Partial<FitnessOverview> = {}) {
 	const initial = {
-		workouts: { next_routine: 'A' },
 		workout_habit: null,
 		weight_habit: null,
 		...links,

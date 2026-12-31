@@ -23,7 +23,7 @@
 				{/each}
 			</select>
 			<span class="money-tile-sub">
-				Counts every {board.habitSheet === 'weight' ? 'weigh-in' : 'session'}, past ones included.
+				Follows every {board.habitSheet === 'weight' ? 'weigh-in' : 'session'}, past ones included.
 			</span>
 		</div>
 		<div class="detail-actions">

@@ -17,7 +17,7 @@ export class FitnessBoard {
 	#api: FitnessApi;
 
 	overview = $state<FitnessOverview>() as FitnessOverview;
-	/** The routine shown in the routine card; starts on the one that comes next. */
+	/** The routine shown in the routine card. */
 	routine = $state<RoutineId>('A');
 	saving = $state(false);
 
@@ -34,7 +34,6 @@ export class FitnessBoard {
 	constructor(api: FitnessApi, initial: FitnessOverview) {
 		this.#api = api;
 		this.overview = initial;
-		this.routine = initial.workouts.next_routine;
 	}
 
 	async refresh(): Promise<void> {
@@ -73,16 +72,13 @@ export class FitnessBoard {
 		return this.#write(() => this.#api.deleteWeight(id), 'Weight removed', 'Error removing weight');
 	}
 
-	async addWorkout(doneOn: string, routine: RoutineId, comment: string): Promise<void> {
+	async addWorkout(doneOn: string): Promise<void> {
 		const ok = await this.#write(
-			() => this.#api.addWorkout({ done_on: doneOn, routine, comment }),
-			`Session ${routine} logged`,
+			() => this.#api.addWorkout({ done_on: doneOn }),
+			'Session logged',
 			'Error logging workout'
 		);
-		if (ok) {
-			this.workoutSheetOpen = false;
-			this.routine = this.overview.workouts.next_routine;
-		}
+		if (ok) this.workoutSheetOpen = false;
 	}
 
 	deleteWorkout(id: number): Promise<boolean> {

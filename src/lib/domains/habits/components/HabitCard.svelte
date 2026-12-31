@@ -6,8 +6,6 @@
 	import Icon from '$lib/shared/components/Icon.svelte';
 	import { formatDay, formatKg } from '$lib/domains/fitness/format';
 
-	const PERIOD_LABELS = { daily: 'this day', weekly: 'this week', monthly: 'this month' };
-
 	let {
 		habit,
 		currentDate = toLocalDateString(),
@@ -60,7 +58,26 @@
 		<p class="description">{habit.description}</p>
 	{/if}
 
-	{#if habit.source === 'manual'}
+	{#if habit.weight}
+		<div class="fitness-value">
+			<span class="fitness-figure">
+				{formatKg(card.optimisticValue ?? habit.weight.last_kg)}
+			</span>
+			{#if habit.weight.measured_on}
+				<span class="fitness-caption">weighed {formatDay(habit.weight.measured_on)}</span>
+			{/if}
+			<input
+				type="number"
+				min="0"
+				step="any"
+				class="fitness-input"
+				aria-label="Weight in kg"
+				placeholder="Log kg"
+				value={card.optimisticValue ?? habit.log_value ?? ''}
+				onchange={handleValueChange}
+			/>
+		</div>
+	{:else}
 		<div class="value-controls">
 			<button class="adjust-btn" onclick={() => card.decrement()} aria-label="Decrease value">
 				<Icon name="minus" />
@@ -79,31 +96,19 @@
 				<Icon name="plus" />
 			</button>
 		</div>
-	{:else}
-		<div class="fitness-value">
-			{#if habit.weight}
-				<span class="fitness-figure">{formatKg(habit.weight.last_kg)}</span>
-				<span class="fitness-caption">
-					goal {formatKg(habit.weight.goal_kg)}{habit.weight.measured_on
-						? ` · ${formatDay(habit.weight.measured_on)}`
-						: ''}
-				</span>
-			{:else}
-				<span class="fitness-figure">{habit.period_value}</span>
-				<span class="fitness-caption">{PERIOD_LABELS[habit.frequency]}</span>
-			{/if}
-			<a href="/fitness" class="fitness-link">Log in Fitness</a>
-		</div>
+	{/if}
+	{#if habit.source !== 'manual'}
+		<a href="/fitness" class="fitness-link">Linked to Fitness</a>
 	{/if}
 
-	{#if card.hasTarget}
+	{#if card.hasProgress}
 		<div class="progress-section">
 			<div class="progress-track" class:met={card.targetMet} class:exceeded={card.exceeded}>
 				<div class="progress-fill" style="width: {card.progressPct}%"></div>
 			</div>
 			<span class="progress-text">{card.progressText}</span>
 		</div>
-	{:else if habit.frequency !== 'daily'}
+	{:else if habit.frequency !== 'daily' && !habit.weight}
 		<span class="period-value">{habit.frequency}: {card.optimisticPeriodValue}</span>
 	{/if}
 

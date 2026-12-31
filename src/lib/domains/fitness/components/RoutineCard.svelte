@@ -31,19 +31,12 @@
 		{#each ROUTINE_IDS as id (id)}
 			<button class:active={board.routine === id} onclick={() => (board.routine = id)}>
 				{id}
-				{#if id === board.overview.workouts.next_routine}<span
-						class="fitness-next-dot"
-						title="Next up"
-					></span>{/if}
 			</button>
 		{/each}
 	</div>
 
 	<div class="fitness-routine-head">
 		<h3>{routine.title} · {routine.focus}</h3>
-		{#if board.routine === board.overview.workouts.next_routine}
-			<span class="status-badge started">Next up</span>
-		{/if}
 	</div>
 
 	<button

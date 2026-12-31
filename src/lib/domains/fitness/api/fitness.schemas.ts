@@ -11,9 +11,7 @@ export const WeightEntrySchema = z.object({
 export const WorkoutSchema = z.object({
 	id: z.number(),
 	done_on: z.string(), // YYYY-MM-DD
-	routine: ROUTINE,
 	task_id: z.number().nullable(),
-	comment: z.string(),
 });
 
 export const LiftSchema = z.object({
@@ -73,8 +71,6 @@ export const OverviewSchema = z.object({
 		total: z.number(),
 		this_week: z.number(),
 		this_month: z.number(),
-		by_routine: z.record(z.string(), z.number()),
-		next_routine: ROUTINE,
 		compliance_pct: z.string(),
 		streak_weeks: z.number(),
 	}),

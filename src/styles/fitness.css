@@ -157,10 +157,6 @@
 	}
 }
 
-.fitness-next-dot {
-	@apply bg-success absolute top-1.5 right-2 h-1.5 w-1.5 rounded-full;
-}
-
 .fitness-routine-head {
 	@apply mt-4 mb-2 flex items-center justify-between gap-2 px-1;
 
@@ -286,20 +282,6 @@ ul.fitness-steps {
 
 .fitness-row-diff {
 	@apply text-text-muted w-10 text-right font-mono text-xs;
-}
-
-.fitness-routine-pill {
-	@apply flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold;
-
-	&.is-A {
-		@apply bg-primary/20 text-primary;
-	}
-	&.is-B {
-		@apply bg-secondary/20 text-secondary;
-	}
-	&.is-C {
-		@apply bg-continuous/20 text-continuous;
-	}
 }
 
 .fitness-sheet-sub {

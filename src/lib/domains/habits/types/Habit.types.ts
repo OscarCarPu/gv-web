@@ -6,7 +6,6 @@ export type HabitSource = 'manual' | 'weight' | 'workouts';
 export interface HabitWeight {
 	last_kg: string | null;
 	measured_on: string | null;
-	goal_kg: string;
 }
 
 export interface HabitWithLog {

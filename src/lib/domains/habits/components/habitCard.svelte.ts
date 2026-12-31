@@ -56,8 +56,16 @@ export class HabitCard {
 		return habit.target_min !== null || habit.target_max !== null;
 	}
 
+	/** A weight without a single weigh-in has nothing to hold against its target. */
+	get hasProgress(): boolean {
+		const { weight } = this.#getHabit();
+		return this.hasTarget && (!weight || weight.last_kg !== null || this.optimisticValue !== null);
+	}
+
 	get optimisticPeriodValue(): number {
 		const habit = this.#getHabit();
+		// A weight replaces the one before it; everything else adds up over the period.
+		if (habit.weight) return this.optimisticValue ?? habit.period_value;
 		return this.optimisticValue !== null
 			? habit.period_value + (this.optimisticValue - (habit.log_value ?? 0))
 			: habit.period_value;
@@ -143,9 +151,9 @@ export class HabitCard {
 			}
 			addNotification('Habit logged', 'success');
 			this.#onRefresh?.();
-		} catch {
+		} catch (e) {
 			this.optimisticValue = null;
-			addToast('Error logging value', 'error');
+			addToast(e instanceof Error && e.message ? e.message : 'Error logging value', 'error');
 		} finally {
 			this.#sending = false;
 		}

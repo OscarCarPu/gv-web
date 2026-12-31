@@ -97,9 +97,13 @@
 			@apply text-text-muted text-xs;
 		}
 
-		.fitness-link {
-			@apply text-primary text-xs font-medium hover:underline;
+		.fitness-input {
+			@apply bg-bg border-border-strong mt-1 w-24 rounded-lg border px-2 py-1 text-center text-sm;
 		}
+	}
+
+	.fitness-link {
+		@apply text-primary mt-1 text-xs font-medium hover:underline;
 	}
 
 	.period-value {

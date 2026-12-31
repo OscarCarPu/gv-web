@@ -6,7 +6,7 @@
 	let { board, link }: { board: FitnessBoard; link: HabitLink } = $props();
 	const habit = $derived(board.linkedHabit(link));
 	const label = $derived(link === 'workout' ? 'Gym habit' : 'Weight habit');
-	const counted = $derived(link === 'workout' ? 'sessions' : 'weigh-ins');
+	const logged = $derived(link === 'workout' ? 'sessions' : 'weight');
 </script>
 
 <div class="fitness-task-link fitness-order-task">
@@ -14,9 +14,9 @@
 		<span class="detail-info-label">{label}</span>
 		{#if habit}
 			<a href="/habits" class="fitness-task-name">{habit.name}</a>
-			<span class="money-tile-sub">counts the {counted} logged here</span>
+			<span class="money-tile-sub">follows the {logged} logged here</span>
 		{:else}
-			<span class="money-tile-sub">None — {counted} count for no habit</span>
+			<span class="money-tile-sub">None — no habit follows the {logged}</span>
 		{/if}
 	</div>
 	<button

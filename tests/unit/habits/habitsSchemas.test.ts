@@ -19,7 +19,7 @@ describe('habits schemas', () => {
 				period_value: 1,
 				current_streak: 3,
 				longest_streak: 10,
-				weight: { last_kg: '70.00', measured_on: '2026-03-02', goal_kg: '65.00' },
+				weight: { last_kg: '70.00', measured_on: '2026-03-02' },
 			},
 		]);
 		expect(result).toHaveLength(1);

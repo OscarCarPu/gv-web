@@ -10,15 +10,15 @@ Route `/habits` (private), code in `src/lib/domains/habits/`, styles in `habits.
 
 ## Card
 
-`source` is `manual` until the habit is linked in `/fitness` (`HabitLinkCard`), as the one that counts gym sessions or the one that counts weigh-ins. Unlinked, it is `manual` again.
+`source` is `manual` until the habit is linked in `/fitness` (`HabitLinkCard`), as the one that follows the gym sessions or the one that follows the weight. Logging it on the card writes to Fitness too. Unlinked, it is `manual` again.
 
-| `source`   | Shows                                                     | Logged                 |
-| ---------- | --------------------------------------------------------- | ---------------------- |
-| `manual`   | The day's value with − / + and a number input             | On the card            |
-| `weight`   | The last weight and the goal; the target counts weigh-ins | In `/fitness` (linked) |
-| `workouts` | Sessions in the period                                    | In `/fitness` (linked) |
+| `source`   | Shows                       | Logging                                                             |
+| ---------- | --------------------------- | ------------------------------------------------------------------- |
+| `manual`   | The day's value             | − / + or a number                                                   |
+| `workouts` | The day's sessions          | − / + or a number: adds sessions to that day, or removes the newest |
+| `weight`   | The last weight and its day | A number in kilos: that day's weigh-in                              |
 
-- **Optimistic value**: `HabitCard` shows a new value at once and moves `period_value` by the difference. It sends one request at a time and ends on the last value entered: parallel writes could land out of order. On failure it goes back to what the server holds.
+- **Optimistic value**: `HabitCard` shows a new value at once and moves `period_value` by the difference (a weight replaces it). It sends one request at a time and ends on the last value entered: parallel writes could land out of order. On failure it goes back to what the server holds.
 - **Progress bar**: against the minimum or the maximum; with both, the position within the range. A maximum of 0 ("never") is a full bar. Green when met, red over the maximum.
 - **Streaks** (current, best) only with a target. They come from the API and are always as of today, also when viewing another day.
 - **History** (chart button): `HabitHistoryModal`, by day, week or month. See [chart.md](chart.md).

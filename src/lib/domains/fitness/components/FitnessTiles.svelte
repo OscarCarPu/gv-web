@@ -33,9 +33,7 @@
 	<div class="money-tile">
 		<span class="detail-info-label">Workouts</span>
 		<span class="detail-info-value">{wk.total}</span>
-		<span class="money-tile-sub">
-			A {wk.by_routine.A ?? 0} · B {wk.by_routine.B ?? 0} · C {wk.by_routine.C ?? 0}
-		</span>
+		<span class="money-tile-sub">in total</span>
 	</div>
 	<div class="money-tile">
 		<span class="detail-info-label">This week</span>

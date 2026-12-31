@@ -42,6 +42,38 @@ describe('HabitCard', () => {
 		vi.resetModules();
 	});
 
+	describe('weight', () => {
+		const setup = (last_kg: string | null) => {
+			const habit = makeHabit({
+				source: 'weight',
+				frequency: 'weekly',
+				target_max: 72,
+				period_value: last_kg === null ? 0 : parseFloat(last_kg),
+				weight: { last_kg, measured_on: last_kg && '2026-03-10' },
+			});
+			return new HabitCard(
+				() => habit,
+				() => '2026-03-16',
+				{ onRefresh, api }
+			);
+		};
+
+		it('replaces the last weigh-in instead of adding to it', async () => {
+			const card = setup('73.00');
+			expect(card.exceeded).toBe(true);
+			await card.setFromInput(71.5);
+			expect(card.progressText).toBe('71.5/72');
+			expect(card.targetMet).toBe(true);
+		});
+
+		it('has no progress before the first weigh-in', async () => {
+			const card = setup(null);
+			expect(card.hasProgress).toBe(false);
+			await card.setFromInput(71.5);
+			expect(card.hasProgress).toBe(true);
+		});
+	});
+
 	describe('log', () => {
 		it('optimistically sets the value, logs, and calls onRefresh', async () => {
 			const habit = makeHabit({ id: 3 });
