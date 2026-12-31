@@ -2,14 +2,14 @@
 
 ## Overview
 
-SVG chart system built on [LayerCake](https://layercake.graphics/) for rendering time-series history data. Used inside `TimeHistoryModal` (task summary chart icon), and the money-domain stats sheets (`NetWorthChart`).
+SVG chart system built on [LayerCake](https://layercake.graphics/) for rendering time-series history data. Used inside `HabitHistoryModal` (habit card chart icon), `TimeHistoryModal` (task summary chart icon), and the money-domain stats sheets (`NetWorthChart`).
 
 The chart renders time-series data as a line with a filled area below, interactive hover points with tooltips, and frequency-aware axis labels.
 
 ## Architecture
 
 ```
-TimeHistoryModal
+HabitHistoryModal / TimeHistoryModal
 ├── LayerCake (data, scales, padding, custom props)
 │   └── Svg
 │       ├── AxisY    — horizontal grid lines + value labels

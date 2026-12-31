@@ -7,6 +7,8 @@ import type {
 	ExerciseFields,
 	FitnessApi,
 	FitnessOverview,
+	HabitLink,
+	LinkedHabit,
 	TaskOption,
 } from './types/Fitness.types';
 
@@ -23,6 +25,9 @@ export class FitnessBoard {
 	workoutSheetOpen = $state(false);
 	taskSheetOpen = $state(false);
 	taskOptions = $state<TaskOption[]>([]);
+	/** The habit link being changed, or closed. */
+	habitSheet = $state<HabitLink | null>(null);
+	#habits = $state<LinkedHabit[]>([]);
 	/** The exercise sheet: an exercise's id, 'new' to add one to `routine`, or closed. */
 	exerciseSheet = $state<number | 'new' | null>(null);
 
@@ -104,6 +109,36 @@ export class FitnessBoard {
 			'Error linking task'
 		);
 		if (ok) this.taskSheetOpen = false;
+	}
+
+	linkedHabit(link: HabitLink): LinkedHabit | null {
+		return link === 'workout' ? this.overview.workout_habit : this.overview.weight_habit;
+	}
+
+	/** Habits the open sheet can link: a habit cannot follow both, so the other link's is out. */
+	get habitOptions(): LinkedHabit[] {
+		const other = this.linkedHabit(this.habitSheet === 'workout' ? 'weight' : 'workout');
+		return this.#habits.filter((h) => h.id !== other?.id);
+	}
+
+	async openHabitSheet(link: HabitLink): Promise<void> {
+		this.habitSheet = link;
+		try {
+			this.#habits = await this.#api.habitOptions();
+		} catch {
+			addToast('Error loading habits', 'error');
+		}
+	}
+
+	async setHabit(habitId: number | null): Promise<void> {
+		const link = this.habitSheet;
+		if (link === null) return;
+		const ok = await this.#write(
+			() => this.#api.setHabit(link, habitId),
+			habitId === null ? 'Habit unlinked' : 'Habit linked',
+			'Error linking habit'
+		);
+		if (ok) this.habitSheet = null;
 	}
 
 	exercisesOf(routine: RoutineId): Exercise[] {

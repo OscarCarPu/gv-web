@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import { fetchAPI } from '$shared/api/client';
+import { habitsApi } from '$habits/api/habits.api';
 import { tasksApi } from '$lib/domains/tasks/api/tasks.api';
 import {
 	ExerciseInfoSchema,
@@ -31,6 +32,14 @@ export const fitnessApi: FitnessApi = {
 		}),
 
 	taskOptions: () => tasksApi.listTasksFast(),
+
+	setHabit: (link, habitId) =>
+		fetchAPI('/fitness/settings', SettingsSchema, {
+			method: 'PUT',
+			body: JSON.stringify({ [`${link}_habit_id`]: habitId }),
+		}),
+
+	habitOptions: () => habitsApi.getHabits(),
 
 	addExercise: (p) =>
 		fetchAPI('/fitness/exercises', ExerciseInfoSchema, {

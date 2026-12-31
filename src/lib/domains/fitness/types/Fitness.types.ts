@@ -3,6 +3,7 @@ import type {
 	ExerciseInfoSchema,
 	ExerciseSchema,
 	LiftSchema,
+	LinkedHabitSchema,
 	LinkedTaskSchema,
 	OverviewSchema,
 	SettingsSchema,
@@ -14,6 +15,7 @@ import type { RoutineId } from '../routines';
 export type WeightEntry = z.infer<typeof WeightEntrySchema>;
 export type Workout = z.infer<typeof WorkoutSchema>;
 export type LinkedTask = z.infer<typeof LinkedTaskSchema>;
+export type LinkedHabit = z.infer<typeof LinkedHabitSchema>;
 export type FitnessSettings = z.infer<typeof SettingsSchema>;
 export type FitnessOverview = z.infer<typeof OverviewSchema>;
 export type Exercise = z.infer<typeof ExerciseSchema>;
@@ -54,6 +56,9 @@ export interface TaskOption {
 	task_type?: string;
 }
 
+/** The two habits this page can feed: one counts sessions, the other weigh-ins. */
+export type HabitLink = 'workout' | 'weight';
+
 /** What the page's controller needs; the real API and the review mock both implement it. */
 export interface FitnessApi {
 	overview(): Promise<FitnessOverview>;
@@ -63,6 +68,8 @@ export interface FitnessApi {
 	deleteWorkout(id: number): Promise<void>;
 	setTask(taskId: number | null): Promise<FitnessSettings>;
 	taskOptions(): Promise<TaskOption[]>;
+	setHabit(link: HabitLink, habitId: number | null): Promise<FitnessSettings>;
+	habitOptions(): Promise<LinkedHabit[]>;
 	addExercise(p: CreateExercisePayload): Promise<ExerciseInfo>;
 	updateExercise(id: number, p: ExerciseFields): Promise<ExerciseInfo>;
 	deleteExercise(id: number): Promise<void>;

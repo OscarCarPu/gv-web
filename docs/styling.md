@@ -10,6 +10,7 @@ All styles live in global CSS files under `src/styles/`. No scoped `<style>` blo
 | ---------------- | ---------------------------------------------------------- | -------------------- |
 | `app.css`        | Theme tokens, base styles, date navigation                 | Root layout (always) |
 | `components.css` | Shared UI: buttons, modals, toggles, progress bars, toasts | Root layout (always) |
+| `habits.css`     | Habit cards, grid layout, streaks                          | `/habits` layout     |
 | `tasks.css`      | Timer, task items, tree, forms, project pages              | `/tasks` layout      |
 | `login.css`      | Login/2FA form                                             | `/login` pages       |
 

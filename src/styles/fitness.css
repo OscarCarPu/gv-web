@@ -253,7 +253,7 @@ ul.fitness-steps {
 	@apply text-text-muted text-xs leading-snug;
 }
 
-/* Linked task */
+/* Linked task and habits */
 .fitness-task-link {
 	@apply bg-bg-light flex items-center justify-between gap-3 rounded-xl px-4 py-3;
 	border: 1px solid var(--color-border);

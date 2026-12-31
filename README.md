@@ -76,6 +76,7 @@ See the [`docs/`](docs/) folder for detailed documentation:
 
 - [Architecture](docs/architecture.md) — tech stack, project structure, API layer, auth
 - [Styling](docs/styling.md) — theme tokens, `@utility` directives, class inventory
+- [Habits](docs/habits.md) — habits with targets and streaks
 - [Tasks](docs/tasks.md) — task/time management feature
 - [Chart](docs/chart.md) — time-series chart system (LayerCake)
 - [Notifications](docs/notifications.md) — 2-second action feedback cards

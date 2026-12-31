@@ -44,7 +44,7 @@ SvelteKit 2 + Svelte 5 (runes API) personal productivity app with task/time mana
 ### Domain-Driven Structure
 
 ```
-src/lib/domains/{auth,tasks,money,report}/
+src/lib/domains/{auth,habits,tasks,money,report}/
   api/       — API methods + Zod response schemas
   types/     — TypeScript interfaces and request types
   components/ — Domain-specific Svelte components
@@ -79,6 +79,7 @@ Tailwind CSS 4 via Vite plugin — config lives in `src/styles/app.css` using `@
 ### Path Aliases
 
 - `$shared` → `src/lib/shared`
+- `$habits` → `src/lib/domains/habits`
 - `$auth` → `src/lib/domains/auth`
 - `$styles` → `src/styles`
 
@@ -245,8 +246,17 @@ Route `/fitness` (private), code in `src/lib/domains/fitness/`, styles in `fitne
 - **Exercises come from the API, the rest of a routine is static**: `GET /fitness` returns `exercises` (name, free-text `reps`, `notes`, and the `lifts` logged on each with `last_kg`/`best_kg`); `ExerciseSheet` logs a lift, charts it with `WeightChart` (generic `{id, day, kg}` points, optional goal) and edits or deletes the exercise. `routines.ts` keeps only the day titles, session structure, cardio, stretches, the optional 4th day and progression (Spanish, as written by the user)
 - **Every number comes from `GET /fitness`**: goal (65 kg), weekly target (3), weight stats, compliance, streak, the 12-week series and `next_routine` are computed in gv-api. Never recompute them; after any write `FitnessBoard` refetches the overview
 - **Linked task**: one task (a continuous one in practice) chosen in `TaskLinkSheet` from `/tasks/tasks/list-fast`. A logged session stores it as `task_id`; nothing is done to the task itself
+- **Linked habits**: `HabitLinkCard`/`HabitLinkSheet` choose the habit that counts sessions and the one that counts weigh-ins (never the same). `PUT /fitness/settings` changes only the fields it is sent, so each link is saved on its own
 - **Charts are hand-rolled SVG** with `bind:clientWidth` (`WeightChart`, `ComplianceChart`), like `IncomeExpenseBars`
 - **Mobile order**: the two desktop columns use `display: contents` below 1000px and `.fitness-order-*` classes put the routine right after the tiles
+
+## Habits domain — quick rules
+
+Full detail in [docs/habits.md](docs/habits.md).
+
+- **Streaks and period values come from gv-api**; the card only adjusts the period by the value being logged
+- **Habits linked in `/fitness` are read-only here** (`source` `weight` or `workouts`): the API counts what is logged there
+- **Writes are absolute and go one at a time** (`HabitCard.log`): do not send them in parallel
 
 ## Deployment
 

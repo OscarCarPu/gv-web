@@ -18,6 +18,7 @@
 src/
 ├── routes/                    # SvelteKit file-based routing
 │   ├── login/                 # /login, /login/2fa
+│   ├── habits/                # /habits
 │   ├── tasks/                 # /tasks
 │   │   └── projects/[id]/     # /tasks/projects/:id (project detail)
 │   ├── calendar/              # /calendar
@@ -27,6 +28,7 @@ src/
 ├── lib/
 │   ├── domains/               # Domain-driven feature modules
 │   │   ├── auth/              # api/, types/
+│   │   ├── habits/            # api/, types/, components/
 │   │   ├── calendar/          # api/, types/, components/, forms/, utils/
 │   │   └── tasks/             # api/, types/, components/
 │   ├── shared/                # Reusable cross-domain code
@@ -38,6 +40,7 @@ src/
 ├── styles/                    # Global and per-feature CSS
 │   ├── app.css                # Tailwind imports, @theme tokens, base styles
 │   ├── components.css         # Shared component styles
+│   ├── habits.css             # Habits feature styles
 │   ├── calendar.css           # Calendar feature styles
 │   ├── tasks.css              # Tasks feature styles
 │   └── login.css              # Login page styles
@@ -52,6 +55,7 @@ src/
 | `/login/2fa`           | Two-factor authentication                  |
 | `/tasks`               | Task/time management (default after login) |
 | `/tasks/projects/[id]` | Project detail and children                |
+| `/habits`              | Habits with targets and streaks            |
 | `/logout`              | Session termination                        |
 
 ## API Layer

@@ -45,13 +45,21 @@ export const LinkedTaskSchema = z.object({
 	project_name: z.string().nullable(),
 });
 
-export const SettingsSchema = z.object({ task: LinkedTaskSchema.nullable() });
+export const LinkedHabitSchema = z.object({ id: z.number(), name: z.string() });
+
+export const SettingsSchema = z.object({
+	task: LinkedTaskSchema.nullable(),
+	workout_habit: LinkedHabitSchema.nullable(),
+	weight_habit: LinkedHabitSchema.nullable(),
+});
 
 const kg = z.string().nullable();
 
 export const OverviewSchema = z.object({
 	weekly_target: z.number(),
 	task: LinkedTaskSchema.nullable(),
+	workout_habit: LinkedHabitSchema.nullable(),
+	weight_habit: LinkedHabitSchema.nullable(),
 	weight: z.object({
 		goal_kg: z.string(),
 		start_kg: kg,

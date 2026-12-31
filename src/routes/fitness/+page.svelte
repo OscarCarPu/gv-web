@@ -2,6 +2,8 @@
 	const EMPTY: FitnessOverview = {
 		weekly_target: 3,
 		task: null,
+		workout_habit: null,
+		weight_habit: null,
 		weight: {
 			goal_kg: '65.00',
 			start_kg: null,
@@ -35,10 +37,12 @@
 	import ComplianceChart from '$lib/domains/fitness/components/ComplianceChart.svelte';
 	import RoutineCard from '$lib/domains/fitness/components/RoutineCard.svelte';
 	import TaskLinkCard from '$lib/domains/fitness/components/TaskLinkCard.svelte';
+	import HabitLinkCard from '$lib/domains/fitness/components/HabitLinkCard.svelte';
 	import HistoryCard from '$lib/domains/fitness/components/HistoryCard.svelte';
 	import WeightSheet from '$lib/domains/fitness/components/WeightSheet.svelte';
 	import WorkoutSheet from '$lib/domains/fitness/components/WorkoutSheet.svelte';
 	import TaskLinkSheet from '$lib/domains/fitness/components/TaskLinkSheet.svelte';
+	import HabitLinkSheet from '$lib/domains/fitness/components/HabitLinkSheet.svelte';
 	import ExerciseSheet from '$lib/domains/fitness/components/ExerciseSheet.svelte';
 	import type { FitnessOverview } from '$lib/domains/fitness/types/Fitness.types';
 
@@ -92,10 +96,13 @@
 	<div class="fitness-side">
 		<RoutineCard {board} />
 		<TaskLinkCard {board} />
+		<HabitLinkCard {board} link="workout" />
+		<HabitLinkCard {board} link="weight" />
 	</div>
 </div>
 
 <WeightSheet {board} />
 <WorkoutSheet {board} />
 <TaskLinkSheet {board} />
+<HabitLinkSheet {board} />
 <ExerciseSheet {board} />
